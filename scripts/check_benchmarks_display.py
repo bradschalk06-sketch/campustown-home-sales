@@ -103,6 +103,20 @@ async def main():
                 failures.append(f"{q} answer names {named}, expected {winners[q]}")
         print(f"Checked {checked} displayed values and the winners named in all six answers.")
 
+        # Q2 explanation: the counterfactual removes the city's highest sale and recomputes mean AND median
+        w = winners["q2"][0]
+        prices = df.loc[df["city_st"] == w, "sale_price"].sort_values()
+        rest = prices.iloc[:-1]
+        expected_bits = [money(prices.iloc[-1]), money(rest.median()), money(rest.mean()),
+                         f"{(rest.mean() - rest.median()) / rest.median() * 100:.1f}%"]
+        q2_text = await page.inner_text("#q2-answer")
+        missing = [b for b in expected_bits if b not in q2_text]
+        if missing:
+            failures.append(f"Q2 explanation is missing {missing}")
+        else:
+            print(f"Q2 explanation matches pandas without the {money(prices.iloc[-1])} sale: "
+                  f"median {money(rest.median())}, mean {money(rest.mean())}.")
+
         # Q1–Q6 must not change when filters or the theme change
         before = await page.inner_text("#benchmarks")
         await page.select_option("#ov-university", "University of Illinois Urbana-Champaign")
