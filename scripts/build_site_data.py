@@ -1,8 +1,9 @@
 """Make data/site_sales.csv, the smaller file the website loads.
 
 Reads the original dataset (data/college_town_home_sales.csv), which is never modified,
-and writes the same 35,442 rows with only the columns the site uses. No values are
-changed and no rows are dropped: the website applies the cleaning rules itself
+and writes the same 35,442 rows with only the columns the site uses (21 of 34). No values are
+changed and no rows are dropped. Blank values stay blank (for example, a blank
+has_basement means "not reported", never "no"): the website applies the cleaning rules itself
 (see README.md, "Data notes"), so every figure on the page is computed in the browser
 from these rows.
 
@@ -36,6 +37,13 @@ COLUMNS = [
     "baths",
     "living_area_sqft",
     "year_built",
+    # Added for Part 2: Q6 (tax burden), the home-feature filter and the map
+    "tax_annual_amount",
+    "has_garage",
+    "has_basement",
+    "has_fireplace",
+    "latitude",
+    "longitude",
 ]
 
 

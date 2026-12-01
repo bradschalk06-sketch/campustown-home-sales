@@ -279,6 +279,39 @@ Two cleaning steps changed values: text placeholders like `NA` and `unknown` wer
 missing (15 values), and inconsistent city spellings were made consistent (`URBANA` to `Urbana`
 and similar, 22 rows). Everything else is as collected. Full details are in the build notes.
 
+## Derived city locations (added for the Campus Housing Explorer website)
+
+*This section was added by the website project; everything above it is the original data sheet. None of the five
+dataset files were changed.*
+
+The dataset gives each sale's own coordinates but no location for a city or campus as a whole. The website's map places
+each of the 18 cities at the **median latitude and median longitude of that city's sales**, using every row (35,442).
+The positions are calculated from the data each time the page loads (`cityLocations` in `js/calc.js`) and checked by
+`scripts/verify_part2.py`. A median is used rather than a mean so that a few sales recorded far from town do not pull
+a city's marker away from where its homes are. These are summary points for the map, not official city centers or
+campus landmarks.
+
+| City | Campus area | Sales | Latitude | Longitude |
+|---|---|---:|---:|---:|
+| Ann Arbor, MI | University of Michigan | 3,021 | 42.273870 | -83.755380 |
+| Athens, GA | University of Georgia | 2,814 | 33.939884 | -83.399740 |
+| Carrboro, NC | The University of North Carolina at Chapel Hill | 208 | 35.916030 | -79.081420 |
+| Champaign, IL | University of Illinois Urbana-Champaign | 2,286 | 40.105848 | -88.274215 |
+| Chapel Hill, NC | The University of North Carolina at Chapel Hill | 2,716 | 35.905455 | -79.061535 |
+| Charlottesville, VA | University of Virginia | 2,775 | 38.052055 | -78.478730 |
+| Davis, CA | University of California, Davis | 941 | 38.555958 | -121.735470 |
+| Gainesville, FL | University of Florida | 5,477 | 29.660547 | -82.391130 |
+| Iowa City, IA | The University of Iowa | 1,909 | 41.653187 | -91.516120 |
+| Lafayette, IN | Purdue University | 3,057 | 40.399960 | -86.868260 |
+| Madison, WI | University of Wisconsin-Madison | 5,061 | 43.075317 | -89.375850 |
+| Middleton, WI | University of Wisconsin-Madison | 645 | 43.107082 | -89.501320 |
+| Newberry, FL | University of Florida | 152 | 29.666048 | -82.485530 |
+| Pittsboro, NC | The University of North Carolina at Chapel Hill | 92 | 35.797550 | -79.091067 |
+| Savoy, IL | University of Illinois Urbana-Champaign | 247 | 40.057102 | -88.250400 |
+| State College, PA | The Pennsylvania State University | 1,351 | 40.794840 | -77.869970 |
+| Urbana, IL | University of Illinois Urbana-Champaign | 1,131 | 40.102360 | -88.192500 |
+| West Lafayette, IN | Purdue University | 1,559 | 40.465614 | -86.922386 |
+
 ## Citation
 
 > College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte

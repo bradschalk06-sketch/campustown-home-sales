@@ -5,3 +5,14 @@ Scripts that make data files for the site go here. An example is a script that w
 If the site reads a file that a script made, commit both the script and the file it makes. Say in the main README how to run the script, so anyone can rerun it and get the same file.
 
 Unless you switch to a framework that needs a build step (and update `.github/workflows/pages.yml` to match), the site must work as committed: GitHub Pages publishes the files as they are.
+
+## Scripts in this repository
+
+| Script | What it does |
+|---|---|
+| `build_site_data.py` | Writes `data/site_sales.csv` (all 35,442 rows, 21 of the 34 columns, values unchanged) from the original CSV. Rerunning it gives an identical file. |
+| `verify_stats.sql`, `verify_stats.py` | Part 1 check: recomputes the overview figures with SQL on the SQLite copy. |
+| `verify_part2.py` | Part 2 check: recomputes every graded answer (Q1–Q10, plus 31 visitor-input cases for Q7–Q10) with pandas on the original CSV and with SQL on the SQLite copy, and compares them with the website's own calculations. Exits with an error on any difference. |
+| `run_calc.js` | Runs the website's calculation module (`js/calc.js`) in Node so `verify_part2.py` can compare it. |
+
+Run from the repository root: `python3 scripts/build_site_data.py`, then `python3 scripts/verify_part2.py` (needs pandas and Node.js).
