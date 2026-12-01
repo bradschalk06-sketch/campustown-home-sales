@@ -35,6 +35,7 @@
       <div class="topbar-actions">
       <nav id="site-nav" class="nav" aria-label="Sections">
         <a href="#overview">Overview</a>
+        <a href="#benchmarks">Benchmarks</a>
         <a href="#universities">Universities</a>
         <a href="#spotlight">Champaign–Urbana</a>
         <a href="#explorer">Property Explorer</a>
@@ -133,12 +134,29 @@
       </div>
     </section>
 
-    <!-- 2. UNIVERSITY COMPARISON -->
-    <section id="universities" class="section section-alt">
+    <!-- 2. MARKET BENCHMARKS (graded questions Q1–Q6; full dataset, not affected by filters) -->
+    <section id="benchmarks" class="section section-alt">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="eyebrow">02 · University market comparison</p>
+            <p class="eyebrow">02 · Market benchmarks</p>
+            <h2>Six benchmarks across all 18 cities and 11 campus areas</h2>
+            <p class="section-sub">Each benchmark uses the complete dataset under the rules stated with it. These figures are
+              fixed: they do not change with the filters elsewhere on the page. Leading cities and campus areas are
+              highlighted in each chart.</p>
+          </div>
+          <p class="bench-fixed" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Full dataset · unaffected by filters</p>
+        </div>
+        <div id="bench-list" class="bench-list"></div>
+      </div>
+    </section>
+
+    <!-- 3. UNIVERSITY COMPARISON -->
+    <section id="universities" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">03 · University market comparison</p>
             <h2>Eleven campus markets, side by side</h2>
             <p class="section-sub">Each sale is assigned to its nearest campus by coordinates. The University of Illinois Urbana-Champaign is highlighted in <span class="swatch swatch-orange"></span> orange.</p>
           </div>
@@ -194,11 +212,11 @@
     </section>
 
     <!-- 3. CHAMPAIGN-URBANA SPOTLIGHT -->
-    <section id="spotlight" class="section">
+    <section id="spotlight" class="section section-alt">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="eyebrow">03 · Champaign–Urbana spotlight</p>
+            <p class="eyebrow">04 · Champaign–Urbana spotlight</p>
             <h2>Champaign, Urbana and Savoy</h2>
             <p class="section-sub" id="cu-summary">…</p>
           </div>
@@ -241,11 +259,11 @@
     </section>
 
     <!-- 4. PROPERTY EXPLORER -->
-    <section id="explorer" class="section section-alt">
+    <section id="explorer" class="section">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="eyebrow">04 · Property explorer</p>
+            <p class="eyebrow">05 · Property explorer</p>
             <h2>Individual home sales</h2>
             <p class="section-sub">Each record is a completed sale, presented as reported in the source data. A dash (—) indicates a value that was not reported.</p>
           </div>
@@ -347,9 +365,9 @@
     </section>
 
     <!-- 5. METHODOLOGY -->
-    <section id="methodology" class="section">
+    <section id="methodology" class="section section-alt">
       <div class="wrap narrow">
-        <p class="eyebrow">05 · Methodology</p>
+        <p class="eyebrow">06 · Methodology</p>
         <h2>About the data and methods</h2>
         <p>The figures in this report are drawn from the College-town Home Sales dataset, version 1.0, which records
           <span data-stat="m-total">…</span> completed home sales near 11 university campuses between
@@ -424,6 +442,8 @@
 
   <script src="vendor/papaparse.min.js"></script>
   <script src="vendor/chart.umd.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/benchmarks.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

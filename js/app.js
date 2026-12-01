@@ -40,6 +40,7 @@
       navy: v("--chart-primary"), navyLight: v("--chart-secondary"), navySoft: v("--chart-primary-soft"),
       orange: v("--highlight"), grid: v("--chart-grid"), text: v("--chart-text"), strong: v("--text-strong"),
       tooltipBg: v("--tooltip-bg"), tooltipText: v("--tooltip-text"), tooltipBorder: v("--tooltip-border"),
+      answerB: v("--answer-b"), surface: v("--surface"),
     });
     C.cu = { Champaign: v("--chart-series-1"), Urbana: v("--chart-series-2"), Savoy: v("--chart-series-3") };
   }
@@ -125,6 +126,7 @@
   // State
   // ---------------------------------------------------------------------------
   let ALL = [];        // every row
+  let CALC_ROWS = [];  // every row, typed by js/calc.js (used by the graded-question sections)
   let VALID = [];      // rows that meet the price rule (the analysis set)
   const charts = {};
 
@@ -141,6 +143,7 @@
         try {
           if (!res.data.length) throw new Error("The data file is empty.");
           prepare(res.data);
+          CALC_ROWS = Calc.prepareRows(res.data);
           init();
           $("#loading").hidden = true;
           $("#app").hidden = false;
@@ -201,6 +204,11 @@
   function init() {
     setupChartDefaults();
     setupThemeToggle();
+    // Q1–Q6: computed once from every row; never connected to the page's filters
+    Benchmarks.init(CALC_ROWS, {
+      C, themeHooks, charts, fmtMoney, fmtMoneyShort, fmtInt, escapeHtml, shortUni,
+      fontFamily: getComputedStyle(document.body).fontFamily,
+    });
     setupNav();
     fillHeroAndMethod();
     initOverview();

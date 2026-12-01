@@ -13,6 +13,7 @@ Unless you switch to a framework that needs a build step (and update `.github/wo
 | `build_site_data.py` | Writes `data/site_sales.csv` (all 35,442 rows, 21 of the 34 columns, values unchanged) from the original CSV. Rerunning it gives an identical file. |
 | `verify_stats.sql`, `verify_stats.py` | Part 1 check: recomputes the overview figures with SQL on the SQLite copy. |
 | `verify_part2.py` | Part 2 check: recomputes every graded answer (Q1–Q10, plus 31 visitor-input cases for Q7–Q10) with pandas on the original CSV and with SQL on the SQLite copy, and compares them with the website's own calculations. Exits with an error on any difference. |
+| `check_benchmarks_display.py` | Browser check of the Q1–Q6 section: compares every displayed value and named leader with pandas, confirms Q1–Q6 ignore the page filters and theme, and checks the phone layout. Needs playwright, Chrome and a local server (`python3 -m http.server 8765`). |
 | `run_calc.js` | Runs the website's calculation module (`js/calc.js`) in Node so `verify_part2.py` can compare it. |
 
 Run from the repository root: `python3 scripts/build_site_data.py`, then `python3 scripts/verify_part2.py` (needs pandas and Node.js).
