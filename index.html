@@ -77,19 +77,82 @@
           <div>
             <p class="eyebrow">01 · Market overview</p>
             <h2>Market snapshot</h2>
-            <p class="section-sub">Headline indicators for the selected market. Figures update to reflect the university and city selected.</p>
+            <p class="section-sub">Headline indicators for the selected market. The filters below apply to this overview and to the
+              Property Explorer; the market benchmarks (Q1–Q6) always use the full dataset.</p>
           </div>
-          <div class="filters" role="group" aria-label="Overview filters">
-            <label class="field">
-              <span>University</span>
-              <select id="ov-university"></select>
+        </div>
+
+        <!-- Shared page filters (js/filters.js). Settings are saved in the page address. -->
+        <div class="filter-panel card" id="filters" role="search" aria-label="Filter the market overview and Property Explorer">
+          <div class="fp-head">
+            <div class="fp-title">
+              <h3>Filters</h3>
+              <span class="fp-count" id="fp-count">None active</span>
+            </div>
+            <button type="button" class="btn btn-ghost fp-toggle" id="fp-toggle" aria-expanded="false" aria-controls="fp-body"><span id="fp-toggle-label">Show filters</span><span id="fp-toggle-count"></span></button>
+            <div class="fp-actions">
+              <span class="fp-copy-status" id="fp-copy-status" role="status" aria-live="polite"></span>
+              <button type="button" class="btn btn-ghost btn-icon" id="fp-copy" title="Copy a link that opens this page with the current filters">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+                Copy link
+              </button>
+              <button type="button" class="btn btn-ghost" id="fp-reset">Reset all</button>
+            </div>
+          </div>
+
+          <div class="fp-body" id="fp-body">
+            <label class="field fp-area">
+              <span>Campus area or city</span>
+              <select id="fp-area"></select>
             </label>
             <label class="field">
-              <span>City</span>
-              <select id="ov-city"></select>
+              <span>Year of sale</span>
+              <select id="fp-year"></select>
             </label>
-            <button id="ov-reset" class="btn btn-ghost" type="button">Reset</button>
+            <label class="field">
+              <span>Bedrooms</span>
+              <select id="fp-beds"></select>
+            </label>
+            <fieldset class="field fp-pair">
+              <legend>Sale price ($)</legend>
+              <div class="fp-pair-inputs">
+                <input type="number" id="fp-price-min" inputmode="numeric" min="0" step="10000" placeholder="10,000" aria-label="Minimum sale price in dollars">
+                <span class="fp-to" aria-hidden="true">to</span>
+                <input type="number" id="fp-price-max" inputmode="numeric" min="0" step="10000" placeholder="5,000,000" aria-label="Maximum sale price in dollars">
+              </div>
+            </fieldset>
+            <fieldset class="field fp-miles">
+              <legend>Miles to campus</legend>
+              <div class="range-dual" id="fp-miles-range">
+                <div class="range-track" aria-hidden="true"><div class="range-fill"></div></div>
+                <input type="range" id="fp-miles-lo" min="0" max="15.5" step="0.1" value="0" aria-label="Minimum miles to campus">
+                <input type="range" id="fp-miles-hi" min="0" max="15.5" step="0.1" value="15.5" aria-label="Maximum miles to campus">
+              </div>
+              <div class="fp-pair-inputs">
+                <input type="number" id="fp-miles-min" inputmode="decimal" min="0" max="15.5" step="0.1" placeholder="0.0" aria-label="Minimum miles to campus">
+                <span class="fp-to" aria-hidden="true">to</span>
+                <input type="number" id="fp-miles-max" inputmode="decimal" min="0" max="15.5" step="0.1" placeholder="15.5" aria-label="Maximum miles to campus">
+                <span class="fp-unit" aria-hidden="true">mi</span>
+              </div>
+            </fieldset>
+            <fieldset class="field fp-features">
+              <legend>Home features <span class="fp-hint">Unknown = not reported in the source</span></legend>
+              <div class="fp-feature-grid">
+                <label class="field"><span>Garage</span><select id="fp-garage"></select></label>
+                <label class="field"><span>Basement</span><select id="fp-basement"></select></label>
+                <label class="field"><span>Fireplace</span><select id="fp-fireplace"></select></label>
+              </div>
+            </fieldset>
           </div>
+
+          <div class="fp-msg" id="fp-msg" aria-live="polite"></div>
+          <div class="fp-chips" id="fp-chips" aria-label="Active filters"></div>
+        </div>
+
+        <div class="empty-state" id="ov-empty" hidden>
+          <h3>No sales match these filters</h3>
+          <p id="ov-empty-reason">Broader settings return more results.</p>
+          <button type="button" class="btn btn-primary" id="ov-empty-reset">Reset all filters</button>
         </div>
 
         <div class="kpis">
@@ -265,46 +328,16 @@
           <div>
             <p class="eyebrow">05 · Property explorer</p>
             <h2>Individual home sales</h2>
-            <p class="section-sub">Each record is a completed sale, presented as reported in the source data. A dash (—) indicates a value that was not reported.</p>
+            <p class="section-sub">Each record is a completed sale, presented as reported in the source data. A dash (—) indicates a value that was not reported. Results follow the filters in the market overview.</p>
           </div>
         </div>
 
         <article class="card explorer-card">
+          <div class="ex-filter-note" id="ex-filter-note"></div>
           <form class="explorer-filters" id="ex-form" onsubmit="return false">
             <label class="field field-wide">
               <span>Address, ZIP code or listing ID</span>
               <input type="search" id="ex-search" placeholder="e.g. Green St or 61820" autocomplete="off">
-            </label>
-            <label class="field">
-              <span>University</span>
-              <select id="ex-university"></select>
-            </label>
-            <label class="field">
-              <span>City</span>
-              <select id="ex-city"></select>
-            </label>
-            <label class="field">
-              <span>Min price</span>
-              <input type="number" id="ex-min" inputmode="numeric" min="0" step="10000" placeholder="No min">
-            </label>
-            <label class="field">
-              <span>Max price</span>
-              <input type="number" id="ex-max" inputmode="numeric" min="0" step="10000" placeholder="No max">
-            </label>
-            <label class="field">
-              <span>Bedrooms</span>
-              <select id="ex-beds">
-                <option value="">Any</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5+">5 or more</option>
-              </select>
-            </label>
-            <label class="field field-range">
-              <span>Max distance to campus: <strong id="ex-miles-label">Any</strong></span>
-              <input type="range" id="ex-miles" min="0.5" max="15.5" step="0.5" value="15.5">
             </label>
             <label class="field">
               <span>Sort by</span>
@@ -326,7 +359,7 @@
               <span>Include sales outside the $10,000–$5,000,000 analysis range</span>
             </label>
             <div class="explorer-actions">
-              <button type="button" class="btn btn-ghost" id="ex-reset">Reset filters</button>
+              <button type="button" class="btn btn-ghost" id="ex-reset">Clear search and sort</button>
               <button type="button" class="btn btn-primary" id="ex-download">Download results (CSV)</button>
             </div>
           </form>
@@ -444,6 +477,7 @@
   <script src="vendor/chart.umd.js"></script>
   <script src="js/calc.js"></script>
   <script src="js/benchmarks.js"></script>
+  <script src="js/filters.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

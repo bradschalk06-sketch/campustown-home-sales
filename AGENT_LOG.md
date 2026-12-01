@@ -133,3 +133,34 @@ Checked or changed: I reviewed the completed dashboard, merged Pull Request #1 i
   - On phones, "Wisconsin–Madison" was clipped in Q5.
   - In Q2, a comma was missing from the explanation.
   - The first screenshots had the sticky top bar covering the cards. That was a problem with how they were captured, not with the page.
+
+## 2026-12-01: Shared page filters and shareable links (PR D)
+
+- **Asked:** "PR C is approved. Proceed with PR D after the merge. Focus on implementing the complete shared filtering system required by Part 2. Include campus/city, year, bedroom count, and price range filters; a miles-to-campus range filter with synchronized draggable slider and minimum/maximum number inputs; the home-feature filter with Any, Yes, No, and Unknown; and shareable URLs that restore the visitor's settings." The prompt also required: Q1–Q6 unaffected; an architecture ready for Q7–Q10; keeping exact bedrooms (Q7) separate from minimum bedrooms (Q10); missing features shown as Unknown, never No; clear handling of empty results and conflicting minimums and maximums; desktop, mobile, light and dark; and testing shared links in a fresh browser session. I also asked: "please check whether the Q2 explanation should recompute the median when hypothetically removing the highest-priced sale." I decided the University Comparison will be consolidated with Q4–Q6 in a later layout round.
+- **Agent produced:**
+  - **Q2 fix (its own commit):** the answer was yes. The explanation had compared the reduced mean with the original median. It now recomputes both. Athens's median stays at $370,000 without the $81.5M sale, so the published figures didn't change, and the display check now verifies them.
+  - **`js/filters.js`:** one filter state for the page. It covers:
+    - campus area or city
+    - year
+    - bedrooms (exact, or 5 or more)
+    - sale price minimum and maximum
+    - miles to campus, with a two-thumb slider and min/max number boxes kept in sync
+    - garage, basement and fireplace, each Any / Yes / No / Unknown, with the counts shown and blanks counted as Unknown
+
+    It also provides removable filter chips, Reset all, and Copy link. Every setting is saved in the page address.
+  - **Property Explorer:** it now follows these filters and dropped its duplicate controls. Its search, sort and "include outside range" settings travel in the link through the same mechanism Q7–Q10 will use.
+  - **Empty results:** the overview and the explorer explain why there are no results, including when a minimum is above its maximum.
+  - **Phones:** the filter panel folds behind a "Show filters" button, and opens automatically when a shared link carries filters.
+- **Checked:**
+  - New `scripts/check_filters.py` with 56 checks. It compares 18 filter settings and combinations with pandas on the original CSV (sales, median price and explorer count all matched), and covers:
+    - slider and number-box sync in both directions, and that the thumbs can't cross
+    - that "Unknown" (14,226 basements) stays separate from "No" (5,924)
+    - both kinds of conflicting range
+    - hand-written and invalid links
+    - Q1–Q6 unchanged
+    - the phone layout
+  - Shared links were reopened in a brand-new browser profile, and every control and the first explorer rows came back identical.
+  - The Q1–Q6 display check and `verify_part2.py` still pass. Both themes were checked at desktop, tablet and phone widths.
+- **Mistakes the agent's tests caught:**
+  - The first link test failed. The filter module rewrote the page address on startup, which deleted the explorer's search and sort settings before the explorer could read them. It was fixed by reading from a copy of the original address. A further test now confirms the reopened page keeps the complete link in its address bar.
+  - On phones, the screenshots showed the home-feature dropdowns cut off ("Unknow") and a missing space in "Hide filters (7)". Both were fixed.

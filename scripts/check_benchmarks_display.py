@@ -5,7 +5,7 @@
    (data/college_town_home_sales.csv) and formats them with the site's display rounding
    (whole dollars; one decimal for percentages and days; two decimals for tax burden).
 3. Requires every displayed cell and every winner named in the answers to match.
-4. Changes every filter on the page (overview university/city, every Property Explorer control)
+4. Changes the shared page filters and the Property Explorer controls
    and toggles the theme, then confirms the Q1–Q6 text has not changed.
 5. Opens all value tables at phone width (390 px) and confirms none scrolls sideways.
 
@@ -119,13 +119,13 @@ async def main():
 
         # Q1–Q6 must not change when filters or the theme change
         before = await page.inner_text("#benchmarks")
-        await page.select_option("#ov-university", "University of Illinois Urbana-Champaign")
-        await page.select_option("#ov-city", "Champaign, IL")
-        await page.select_option("#ex-university", "University of Florida")
-        await page.select_option("#ex-beds", "3")
-        await page.fill("#ex-min", "200000"); await page.fill("#ex-max", "400000")
+        await page.select_option("#fp-area", "c:Champaign, IL")
+        await page.select_option("#fp-year", "2024")
+        await page.select_option("#fp-beds", "3")
+        await page.fill("#fp-price-min", "200000"); await page.fill("#fp-price-max", "400000")
+        await page.evaluate("const m=document.querySelector('#fp-miles-hi'); m.value='3'; m.dispatchEvent(new Event('input'))")
+        await page.select_option("#fp-basement", "unknown")
         await page.fill("#ex-search", "Ave")
-        await page.evaluate("const m=document.querySelector('#ex-miles'); m.value='3'; m.dispatchEvent(new Event('input'))")
         await page.check("#ex-include-excluded")
         await page.click("#theme-toggle")
         await page.wait_for_timeout(600)
@@ -133,7 +133,7 @@ async def main():
         if before != after:
             failures.append("Q1–Q6 text changed after filters or theme changed")
         else:
-            print("Q1–Q6 unchanged after changing 9 filter controls and the theme.")
+            print("Q1–Q6 unchanged after changing 8 filter controls and the theme.")
 
         # Phone width: open tables must not scroll sideways, and the page must not either
         phone = await browser.new_page(viewport={"width": 390, "height": 844})
