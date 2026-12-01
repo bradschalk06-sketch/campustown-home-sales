@@ -26,7 +26,7 @@ The site has four interactive sections and a methodology section:
 
 ## Data notes
 
-**Source file.** The site reads `data/site_sales.csv`. `scripts/build_site_data.py` makes that file from `data/college_town_home_sales.csv`. It contains **all 35,442 rows** and keeps 15 of the 34 columns. It changes no values and drops no rows. The five original dataset files are unchanged. All filtering and every statistic is computed in the browser by `js/app.js`, so nothing on the page is typed in by hand.
+**Source file.** The site reads `data/site_sales.csv`. `scripts/build_site_data.py` makes that file from `data/college_town_home_sales.csv`. It contains **all 35,442 rows** and keeps 21 of the 34 columns: the 15 used in Part 1 plus `tax_annual_amount`, `has_garage`, `has_basement`, `has_fireplace`, `latitude` and `longitude`, added for Part 2. It changes no values and drops no rows. The five original dataset files are unchanged. All filtering and every statistic is computed in the browser by `js/app.js`, `js/calc.js` (graded questions Q1–Q10) and `js/benchmarks.js` (the Q1–Q6 section), so nothing on the page is typed in by hand.
 
 **Rules applied, one for each of the "Five things that will bite you" in `docs/data_description_sheet.md`:**
 
@@ -62,6 +62,13 @@ Three or more figures were checked a second, independent way. `scripts/verify_st
 
 The median sale price for all 11 universities also matches the SQL output exactly. The scorecard's $/sq ft, home size, days on market, coverage and distance columns were checked a third way, with pandas in Python. The website shows dollar figures rounded to the nearest dollar.
 
+**Part 2 graded questions (Q1–Q10).** Two further checks cover the graded questions:
+
+- `scripts/verify_part2.py` recomputes every answer with pandas on the original CSV and with SQL on the SQLite copy, and compares the results with the site's calculation code (`js/calc.js`). That covers Q1–Q10 plus 31 visitor-input cases for Q7–Q10.
+- `scripts/check_benchmarks_display.py` opens the site in a browser and compares all 279 values shown in the Q1–Q6 value tables, and the leaders named in each written answer, with an independent pandas calculation. It also confirms that Q1–Q6 don't change when every filter on the page and the theme are changed, and that the tables fit on a 390 px phone screen without sideways scrolling.
+
+Both checks pass. Each was also shown to fail when a deliberate error was planted: a $1 change to the price cap in PR A, and whole-number rounding of days on market in PR C.
+
 **How to check it yourself:**
 
 - **No installation needed:** open `data/college_town_home_sales.xlsx` in Excel and filter `sale_price` to between 10,000 and 5,000,000. The row count is 35,371 and `=MEDIAN()` of the price column is 410,000. Then filter `university` to University of Illinois Urbana-Champaign: 3,663 rows with a median of 245,000.
@@ -88,7 +95,7 @@ The median sale price for all 11 universities also matches the SQL output exactl
 | `vendor/` | Chart.js and Papa Parse, with licenses |
 | `fonts/` | Inter and Source Serif 4 (free, open-source SIL OFL fonts from Google Fonts), served locally, with licenses |
 | `docs/screenshots/` | Review screenshots from each design round |
-| `data/site_sales.csv` | Made by `scripts/build_site_data.py`. All rows, 15 columns |
+| `data/site_sales.csv` | Made by `scripts/build_site_data.py`. All rows, 21 of the 34 columns |
 | `data/college_town_home_sales.*` | The five original dataset files, unchanged |
 | `scripts/build_site_data.py` | Makes `data/site_sales.csv` |
 | `scripts/verify_stats.sql`, `scripts/verify_stats.py` | Independent SQL check of the site's figures |

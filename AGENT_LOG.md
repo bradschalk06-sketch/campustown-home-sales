@@ -109,3 +109,27 @@ Checked or changed: I reviewed the completed dashboard, merged Pull Request #1 i
   - Clicking the toggle changes the page, the charts and the button's label; the choice survives a reload; clicking again restores light mode.
   - Every number on the page is unchanged.
 - **Fixed during review:** on a phone, the site name wrapped onto two lines once the toggle button was added, and in dark mode the hero band blended into the page below it. Both were fixed before the pull request.
+
+## 2026-12-01: Graded questions Q1–Q6, the Market benchmarks section (PR C)
+
+- **Asked:** "PR B is approved. Proceed with PR C after the merge. Focus on implementing all six fixed graded questions (Q1–Q6), with exact written answers and supporting visualizations." The prompt also required: following the assignment's numerical, filtering and rounding rules precisely; Q1–Q6 never changing with dashboard filters; showing all cities or campus areas; reporting every tied winner; varied chart types with polished titles, axes, formatted numbers and tooltips; highlighting the answers; both themes; keeping the existing dashboard; correcting the README's outdated "15 columns"; testing at desktop and mobile widths; and checking the displayed numbers against PR A's calculations.
+- **Agent produced:**
+  - A new "Market benchmarks" section with one card per question. Each card has the question, a written answer built from the computed numbers, the rule it uses, a chart, and an expandable table of every value.
+  - Six chart types: horizontal bars (Q1), a mean-vs-median dot chart (Q2), a rank slope chart (Q3), a bar chart that splits increases from decreases (Q4), a lollipop chart (Q5) and columns (Q6, which switch to horizontal bars on phones).
+  - Answers are highlighted in orange (highest, largest, slowest) and teal (lowest, decreases, fastest), with a key on every chart.
+  - Q5 names all four campus areas tied for fastest at 7.0 days.
+  - The Q2 explanation is computed from the data: a single $81,510,000 sale is the main cause. Without it, Athens's gap would fall to 25.0%, below Charlottesville's 29.3%.
+  - New files `js/benchmarks.js` and `scripts/check_benchmarks_display.py`. The README now says 21 columns.
+- **Checked:**
+  - The browser check compared all 279 displayed values and the leaders named in all six answers with pandas on the original CSV. All matched.
+  - Q1–Q6 text stayed identical after changing 9 filter controls and the theme.
+  - The value tables fit on a 390 px phone without sideways scrolling.
+  - To test the check itself, the agent switched Q5 to whole-number days. The check reported 11 differences and failed, and the code was then restored.
+  - `verify_part2.py` still passes, and the Part 1 sections still show the same numbers.
+- **Mistakes the agent caught in its own screenshots and fixed before opening the PR:**
+  - In Q3, the vertical axis title was drawn on top of the city names.
+  - In Q6, the slanted campus names collided on desktop and were unreadable on phones.
+  - On phones, the bold value labels at the end of the longest bars in Q1 and Q5 were cut off.
+  - On phones, "Wisconsin–Madison" was clipped in Q5.
+  - In Q2, a comma was missing from the explanation.
+  - The first screenshots had the sticky top bar covering the cards. That was a problem with how they were captured, not with the page.
