@@ -72,3 +72,23 @@ Checked or changed: I reviewed the completed dashboard, merged Pull Request #1 i
   - The page was reloaded at desktop and phone widths with no errors.
   - Every KPI, the university scorecard, the Champaign–Urbana cards, the Methodology counts and the explorer test (159 sales) show the same values as before the revision.
   - `git diff` shows only text changes, with no changes to calculations, data, CSS or layout.
+
+## 2026-12-01: Part 2 planning and the data and calculation foundation (PR A)
+
+- **Asked:** "Let's officially begin Part 2 of the BD! 475 College-Town Home Sales final project. … First, create a detailed implementation plan that maps every graded question (Q1–Q10), both insights, and all 10 required interactive features to specific website components. … Begin with the implementation plan and a proposed first development phase. Wait for my approval before making major changes."
+- **Agent produced, at first:** Nothing it could act on. The Part 2 instructions weren't attached or in the repository, and the agent couldn't reach Google Drive. It asked for the file instead of guessing at the questions. I told it to look in GitHub. It searched my repository, its wiki and issues, and the professor's starter (read-only), and found nothing there either. I then added the assignment instructions to the repository as `BDI475_Part2_Assignment_Instructions.md`, and the agent pulled them.
+- **Agent produced, after reading the instructions:**
+  - A gap analysis against all 140 points and a plan for 9 pull requests. I approved it with "approve."
+  - Its preview of the data found two things the plan had to allow for: a four-way tie for the fastest median days on market in Q5, and two campus areas with price decreases in Q4.
+- **PR A (`part2-data-foundation`):**
+  - `scripts/build_site_data.py` now adds the tax, garage, basement, fireplace, latitude and longitude columns to `data/site_sales.csv`. All 35,442 rows are kept, and every value matches the original text exactly.
+  - New `js/calc.js` holds one function per question, with tie handling and inclusive ranges, and the $10K–$5M scope applied where the rules require it.
+  - New `scripts/verify_part2.py` and `scripts/run_calc.js` form the independent check.
+  - The data description sheet has a new section with the derived city map positions.
+  - The instructions file moved to `docs/`.
+- **Checked:**
+  - `verify_part2.py` compares the site's code with pandas on the original CSV and with SQL on the SQLite file, for Q1–Q10 and 31 visitor-input cases, including impossible ranges, a $0 budget, 0 bedrooms and a year with no data. Everything matched.
+  - To prove the check works, the agent temporarily set the price cap to $4,999,999. The check reported 19 differences and failed, and the agent then restored the code.
+  - The existing site still loads with the expanded file and shows the same numbers.
+  - The five original dataset files are unchanged.
+- **Deviation from the approved plan:** the plan called for a second file, `site_sales_v2.csv`. The agent extended the existing `site_sales.csv` instead, to avoid a near-duplicate 5 MB file. It said so in the PR.
