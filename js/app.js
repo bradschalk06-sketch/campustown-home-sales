@@ -30,12 +30,21 @@
   };
   const shortUni = (u) => UNI_SHORT[u] || u;
 
-  // Colors
-  const C = {
-    navy: "#13315c", navyLight: "#8da9c4", navySoft: "rgba(19,49,92,0.12)",
-    orange: "#e84a27", gray: "#9aa5b5", grid: "#eef1f6", text: "#5b6779",
-    cu: { Champaign: "#13315c", Urbana: "#2f5d9a", Savoy: "#8da9c4" },
-  };
+  // Colors come from the stylesheet's --chart-* tokens, so charts follow the light or dark theme.
+  // readPalette() refills this object whenever the theme changes.
+  const C = { cu: {} };
+  function readPalette() {
+    const cs = getComputedStyle(document.documentElement);
+    const v = (name) => cs.getPropertyValue(name).trim();
+    Object.assign(C, {
+      navy: v("--chart-primary"), navyLight: v("--chart-secondary"), navySoft: v("--chart-primary-soft"),
+      orange: v("--highlight"), grid: v("--chart-grid"), text: v("--chart-text"), strong: v("--text-strong"),
+      tooltipBg: v("--tooltip-bg"), tooltipText: v("--tooltip-text"), tooltipBorder: v("--tooltip-border"),
+    });
+    C.cu = { Champaign: v("--chart-series-1"), Urbana: v("--chart-series-2"), Savoy: v("--chart-series-3") };
+  }
+  // Functions that re-apply dataset colors after a theme change (registered as charts are created)
+  const themeHooks = [];
 
   // ---------------------------------------------------------------------------
   // Helpers
@@ -191,6 +200,7 @@
   // ---------------------------------------------------------------------------
   function init() {
     setupChartDefaults();
+    setupThemeToggle();
     setupNav();
     fillHeroAndMethod();
     initOverview();
@@ -200,17 +210,72 @@
   }
 
   function setupChartDefaults() {
+    readPalette();
     Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
     Chart.defaults.font.size = 12;
-    Chart.defaults.color = C.text;
     Chart.defaults.plugins.legend.labels.boxWidth = 12;
     Chart.defaults.plugins.legend.labels.boxHeight = 12;
-    Chart.defaults.plugins.tooltip.backgroundColor = "#0b2545";
+    applyChartThemeDefaults();
     Chart.defaults.plugins.tooltip.padding = 10;
     Chart.defaults.plugins.tooltip.cornerRadius = 8;
     Chart.defaults.plugins.tooltip.titleFont = { weight: "600" };
     Chart.defaults.maintainAspectRatio = false;
     Chart.defaults.animation.duration = 450;
+  }
+
+  /** Theme-dependent Chart.js defaults: text, grid lines and tooltips. */
+  function applyChartThemeDefaults() {
+    Chart.defaults.color = C.text;
+    Chart.defaults.borderColor = C.grid;
+    Chart.defaults.scale.grid.color = C.grid;
+    if (Chart.defaults.scale.border) Chart.defaults.scale.border.color = C.grid;
+    const tt = Chart.defaults.plugins.tooltip;
+    tt.backgroundColor = C.tooltipBg;
+    tt.titleColor = C.tooltipText;
+    tt.bodyColor = C.tooltipText;
+    tt.borderColor = C.tooltipBorder;
+    tt.borderWidth = 1;
+  }
+
+  /** Light/dark toggle. The starting theme is set in index.html before the page paints. */
+  function setupThemeToggle() {
+    const btn = $("#theme-toggle");
+    const label = () => {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      const text = dark ? "Switch to light mode" : "Switch to dark mode";
+      btn.setAttribute("aria-label", text); btn.title = text;
+      btn.setAttribute("aria-pressed", String(dark));
+    };
+    label();
+    btn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      setTheme(next, true);
+      label();
+    });
+    // Follow the device setting while the visitor has not chosen a theme on this site
+    if (window.matchMedia) {
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      const follow = (e) => {
+        let saved = null;
+        try { saved = localStorage.getItem("che-theme"); } catch (err) { /* storage unavailable */ }
+        if (!saved) { setTheme(e.matches ? "dark" : "light", false); label(); }
+      };
+      if (mq.addEventListener) mq.addEventListener("change", follow);
+    }
+    // Enable color transitions only after the first paint
+    requestAnimationFrame(() => document.documentElement.classList.add("theme-ready"));
+  }
+
+  function setTheme(theme, remember) {
+    document.documentElement.setAttribute("data-theme", theme);
+    if (remember) { try { localStorage.setItem("che-theme", theme); } catch (e) { /* storage unavailable */ } }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#060d1a" : "#0b2545");
+    readPalette();
+    applyChartThemeDefaults();
+    themeHooks.forEach((fn) => fn());
+    Object.values(charts).forEach((c) => c.update("none"));
+    document.dispatchEvent(new CustomEvent("themechange", { detail: { theme } }));
   }
 
   function setupNav() {
@@ -285,7 +350,7 @@
 
     charts.trend = new Chart($("#chart-trend"), {
       data: { labels: [], datasets: [
-        { type: "bar", label: "Sales", data: [], backgroundColor: C.navySoft, hoverBackgroundColor: "rgba(19,49,92,0.25)", borderRadius: 3, yAxisID: "y", order: 2 },
+        { type: "bar", label: "Sales", data: [], backgroundColor: C.navySoft, hoverBackgroundColor: C.navyLight, borderRadius: 3, yAxisID: "y", order: 2 },
         { type: "line", label: "Median price", data: [], borderColor: C.navy, backgroundColor: C.navy, pointRadius: 0, pointHoverRadius: 4, borderWidth: 2, tension: 0.3, yAxisID: "y1", order: 1, spanGaps: true },
       ] },
       options: {
@@ -293,7 +358,7 @@
         plugins: { tooltip: { callbacks: { label: (c) => c.dataset.yAxisID === "y1" ? ` Median price: ${fmtMoney(c.raw)}` : ` Sales: ${fmtInt(c.raw)}` } } },
         scales: {
           x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 9 } },
-          y: { position: "left", beginAtZero: true, grid: { color: C.grid }, title: { display: true, text: "Sales" } },
+          y: { position: "left", beginAtZero: true, title: { display: true, text: "Sales" } },
           y1: { position: "right", grid: { display: false }, ticks: { callback: (v) => fmtMoneyShort(v) }, title: { display: true, text: "Median price" } },
         },
       },
@@ -306,11 +371,17 @@
         plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${fmtPct(c.raw / 100)} of sales (${fmtInt(c.dataset.counts[c.dataIndex])})` } } },
         scales: {
           x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true } },
-          y: { beginAtZero: true, grid: { color: C.grid }, ticks: { callback: (v) => v + "%" } },
+          y: { beginAtZero: true, ticks: { callback: (v) => v + "%" } },
         },
       },
     });
 
+    themeHooks.push(() => {
+      const [bars, line] = charts.trend.data.datasets;
+      bars.backgroundColor = C.navySoft; bars.hoverBackgroundColor = C.navyLight;
+      line.borderColor = C.navy; line.backgroundColor = C.navy;
+      charts.dist.data.datasets[0].backgroundColor = C.navy;
+    });
     renderOverview();
   }
 
@@ -386,7 +457,7 @@
       options: {
         indexAxis: "y",
         plugins: { legend: { display: false }, tooltip: { callbacks: { title: (items) => items[0].dataset.full[items[0].dataIndex], label: (c) => uniTooltip(c) } } },
-        scales: { x: { beginAtZero: true, grid: { color: C.grid } }, y: { grid: { display: false }, ticks: { font: { weight: "600" } } } },
+        scales: { x: { beginAtZero: true }, y: { grid: { display: false }, ticks: { font: { weight: "600" } } } },
       },
     });
 
@@ -397,7 +468,7 @@
       options: {
         indexAxis: "y",
         plugins: { legend: { display: false }, tooltip: { callbacks: { title: (items) => items[0].dataset.full[items[0].dataIndex], label: (c) => ` ${fmtInt(c.raw)} sales (${fmtPct(c.raw / VALID.length)} of all)` } } },
-        scales: { x: { beginAtZero: true, grid: { color: C.grid }, ticks: { callback: (v) => fmtInt(v) } }, y: { grid: { display: false }, ticks: { font: { weight: "600" } } } },
+        scales: { x: { beginAtZero: true, ticks: { callback: (v) => fmtInt(v) } }, y: { grid: { display: false }, ticks: { font: { weight: "600" } } } },
       },
     });
 
@@ -405,6 +476,10 @@
       $$("#uni-metric button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
       renderUniChart(b.dataset.metric);
     }));
+    themeHooks.push(() => {
+      renderUniChart(uniMetric);
+      charts.uniVol.data.datasets[0].backgroundColor = vol.map((d) => (d.name === UIUC ? C.orange : C.navyLight));
+    });
     renderUniChart("medianPrice");
     setupSortableTable($("#uni-table"), UNI_STATS, renderUniTable, "medianPrice", "desc");
   }
@@ -500,7 +575,7 @@
         <p class="big">${fmtMoney(d.medianPrice)}</p>
         <p class="big-label">Median sale price</p>
         <dl>
-          <dt>Sales</dt><dd>${fmtInt(d.sales)} <span style="color:#8da9c4;font-weight:500">(${fmtPct(d.sales / cuTotal, 0)})</span></dd>
+          <dt>Sales</dt><dd>${fmtInt(d.sales)} <span class="share">(${fmtPct(d.sales / cuTotal, 0)})</span></dd>
           <dt>Median $ / sq ft</dt><dd>${fmtMoney(d.medianPpsf)}</dd>
           <dt>Median size</dt><dd>${fmtInt(d.medianSqft)} sq ft</dd>
           <dt>Median days on market</dt><dd>${fmtDays(d.medianDom)}</dd>
@@ -523,7 +598,7 @@
         plugins: { tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${fmtMoney(c.raw)}`, afterBody: (items) => ` ${fmtInt(cityStats[items[0].dataIndex].sales)} sales` } } },
         scales: {
           x: { grid: { display: false }, ticks: { font: { weight: "600", size: 13 } } },
-          y: { beginAtZero: true, grid: { color: C.grid }, ticks: { callback: fmtMoneyShort }, title: { display: true, text: "Median sale price" } },
+          y: { beginAtZero: true, ticks: { callback: fmtMoneyShort }, title: { display: true, text: "Median sale price" } },
           y1: { position: "right", beginAtZero: true, grid: { display: false }, ticks: { callback: (v) => "$" + v }, title: { display: true, text: "Median $ / sq ft" } },
         },
       },
@@ -537,12 +612,12 @@
         datasets: cityStats.map((d) => {
           const dom = d.rows.filter((r) => r.dom != null).map((r) => r.dom);
           const counts = buckets.map(([, lo, hi]) => dom.filter((x) => x >= lo && x <= hi).length);
-          return { label: `${d.city} (n = ${fmtInt(dom.length)})`, data: counts.map((n) => (n / dom.length) * 100), counts, backgroundColor: C.cu[d.city], borderRadius: 3 };
+          return { label: `${d.city} (n = ${fmtInt(dom.length)})`, city: d.city, data: counts.map((n) => (n / dom.length) * 100), counts, backgroundColor: C.cu[d.city], borderRadius: 3 };
         }),
       },
       options: {
         plugins: { tooltip: { callbacks: { label: (c) => ` ${c.dataset.label.split(" (")[0]}: ${fmtPct(c.raw / 100)} (${fmtInt(c.dataset.counts[c.dataIndex])} sales)` } } },
-        scales: { x: { grid: { display: false }, ticks: { maxRotation: 0 } }, y: { beginAtZero: true, grid: { color: C.grid }, ticks: { callback: (v) => v + "%" } } },
+        scales: { x: { grid: { display: false }, ticks: { maxRotation: 0 } }, y: { beginAtZero: true, ticks: { callback: (v) => v + "%" } } },
       },
     });
 
@@ -554,10 +629,12 @@
       options: {
         indexAxis: "y",
         plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => cityTooltip(c, allCities) } } },
-        scales: { x: { beginAtZero: true, grid: { color: C.grid } }, y: { grid: { display: false }, ticks: { autoSkip: false } } },
+        scales: { x: { beginAtZero: true }, y: { grid: { display: false }, ticks: { autoSkip: false } } },
       },
     });
+    let cityMetric = "medianPrice";
     const renderCities = (metric) => {
+      cityMetric = metric;
       const data = [...allCities].sort((a, b) => b[metric] - a[metric]);
       const ds = charts.cities.data.datasets[0];
       charts.cities.data.labels = data.map((d) => d.name);
@@ -571,6 +648,13 @@
       $$("#city-metric button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
       renderCities(b.dataset.metric);
     }));
+    themeHooks.push(() => {
+      const [bars, line] = charts.cu.data.datasets;
+      bars.backgroundColor = CU_CITIES.map((c) => C.cu[c]);
+      line.borderColor = C.orange; line.backgroundColor = C.orange;
+      charts.cuDom.data.datasets.forEach((ds) => { ds.backgroundColor = C.cu[ds.city]; });
+      renderCities(cityMetric);
+    });
     renderCities("medianPrice");
   }
 

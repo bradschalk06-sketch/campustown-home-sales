@@ -86,6 +86,8 @@ The median sale price for all 11 universities also matches the SQL output exactl
 | `index.html` | The site |
 | `css/styles.css`, `js/app.js` | Styles, and all data processing and interaction |
 | `vendor/` | Chart.js and Papa Parse, with licenses |
+| `fonts/` | Inter and Source Serif 4 (free, open-source SIL OFL fonts from Google Fonts), served locally, with licenses |
+| `docs/screenshots/` | Review screenshots from each design round |
 | `data/site_sales.csv` | Made by `scripts/build_site_data.py`. All rows, 15 columns |
 | `data/college_town_home_sales.*` | The five original dataset files, unchanged |
 | `scripts/build_site_data.py` | Makes `data/site_sales.csv` |
