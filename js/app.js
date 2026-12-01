@@ -187,6 +187,12 @@
         baths: num(d.baths),
         living_area_sqft: sqft,
         year_built: num(d.year_built),
+        // Fields used by the shared page filters (js/filters.js)
+        area_city: d.city + ", " + d.state,
+        year: d.sale_date ? Number(d.sale_date.slice(0, 4)) : null,
+        has_garage: num(d.has_garage),        // 1, 0, or null = not reported (Unknown)
+        has_basement: num(d.has_basement),
+        has_fireplace: num(d.has_fireplace),
         valid,
         // Price per sq ft: only where living area is recorded and above zero
         ppsf: price != null && sqft != null && sqft > 0 ? price / sqft : null,
@@ -211,6 +217,10 @@
     });
     setupNav();
     fillHeroAndMethod();
+    // Shared filters: read the page address, then let the overview and explorer follow every change.
+    // (Q1–Q6 above are already built and never subscribe.)
+    Filters.init(ALL);
+    Filters.subscribe(() => { renderOverview(); runExplorer(true); });
     initOverview();
     initUniversities();
     initSpotlight();
@@ -332,29 +342,13 @@
     setStat("m-ids", fmtInt(unique(ALL.map((r) => r.listing_id)).length));
   }
 
-  function fillSelect(sel, options, allLabel) {
-    const current = sel.value;
-    sel.innerHTML = `<option value="">${allLabel}</option>` +
-      options.map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`).join("");
-    sel.value = options.some((o) => o.value === current) ? current : "";
-  }
-
-  const uniOptions = () => unique(ALL.map((r) => r.university)).sort((a, b) => shortUni(a).localeCompare(shortUni(b)))
-    .map((u) => ({ value: u, label: u }));
-  const cityOptions = (uni) => unique(ALL.filter((r) => !uni || r.university === uni).map((r) => r.city + ", " + r.state))
-    .sort().map((c) => ({ value: c, label: c }));
   const cityKey = (r) => r.city + ", " + r.state;
 
   // ---------------------------------------------------------------------------
   // 1. Market overview
   // ---------------------------------------------------------------------------
   function initOverview() {
-    const uSel = $("#ov-university"), cSel = $("#ov-city");
-    fillSelect(uSel, uniOptions(), "All universities");
-    fillSelect(cSel, cityOptions(""), "All cities");
-    uSel.addEventListener("change", () => { fillSelect(cSel, cityOptions(uSel.value), "All cities"); renderOverview(); });
-    cSel.addEventListener("change", renderOverview);
-    $("#ov-reset").addEventListener("click", () => { uSel.value = ""; fillSelect(cSel, cityOptions(""), "All cities"); renderOverview(); });
+    $("#ov-empty-reset").addEventListener("click", () => Filters.reset());
 
     charts.trend = new Chart($("#chart-trend"), {
       data: { labels: [], datasets: [
@@ -394,26 +388,41 @@
   }
 
   function renderOverview() {
-    const u = $("#ov-university").value, c = $("#ov-city").value;
-    const recorded = ALL.filter((r) => (!u || r.university === u) && (!c || cityKey(r) === c));
+    // Sales matching every page filter, before and after the $10,000–$5,000,000 analysis range
+    const recorded = ALL.filter((r) => Filters.test(r));
     const rows = recorded.filter((r) => r.valid);
     const s = summarize(rows);
     const excluded = recorded.length - rows.length;
+    const empty = rows.length === 0;
+    const errs = Filters.errors();
 
+    $("#ov-empty").hidden = !empty;
+    if (empty) {
+      $("#ov-empty-reason").textContent = errs.length
+        ? errs.join(" ") + " Correct the range or reset the filters."
+        : excluded
+          ? `The ${fmtInt(excluded)} matching ${excluded === 1 ? "sale is" : "sales are"} outside the $10,000–$5,000,000 analysis range. Broader settings return more results.`
+          : "No recorded sale has this combination of settings. Removing a filter or widening a range returns more results.";
+    }
     $("#kpi-sales").textContent = fmtInt(s.sales);
-    $("#kpi-sales-note").textContent = excluded
-      ? `Of ${fmtInt(recorded.length)} recorded; ${fmtInt(excluded)} outside the $10K–$5M analysis range`
-      : `Of ${fmtInt(recorded.length)} recorded; none outside the analysis range`;
+    $("#kpi-sales-note").textContent = empty
+      ? "No sales match the current filters"
+      : excluded
+        ? `${fmtInt(excluded)} more matching ${excluded === 1 ? "sale is" : "sales are"} outside the $10K–$5M analysis range`
+        : "All matching sales are within the $10K–$5M analysis range";
     $("#kpi-price").textContent = fmtMoney(s.medianPrice);
-    $("#kpi-price-note").textContent = `Based on ${fmtInt(s.sales)} sales`;
+    $("#kpi-price-note").textContent = empty ? "—" : `Based on ${fmtInt(s.sales)} sales`;
     $("#kpi-ppsf").textContent = s.medianPpsf == null ? "—" : fmtMoney(s.medianPpsf);
-    $("#kpi-ppsf-note").textContent = `Based on ${fmtInt(s.ppsfN)} sales with reported living area`;
+    $("#kpi-ppsf-note").textContent = empty ? "—" : `Based on ${fmtInt(s.ppsfN)} sales with reported living area`;
     $("#kpi-dom").textContent = s.medianDom == null ? "—" : fmtDays(s.medianDom);
-    $("#kpi-dom-note").textContent = `Listing to contract · ${fmtInt(s.domN)} sales with both dates (${fmtPct(s.domCoverage, 0)})`;
+    $("#kpi-dom-note").textContent = empty ? "—" : s.domN
+      ? `Listing to contract · ${fmtInt(s.domN)} sales with both dates (${fmtPct(s.domCoverage, 0)})`
+      : "No matching sale has both a list and a contract date";
 
     // Monthly trend (rows without a sale date cannot be placed in a month)
     const byMonth = groupBy(rows.filter((r) => r.sale_date), (r) => r.sale_date.slice(0, 7));
-    const months = monthRange(ALL);
+    const yearSel = Filters.get().year;
+    const months = monthRange(ALL).filter((m) => yearSel == null || Number(m.slice(0, 4)) === yearSel);
     charts.trend.data.labels = months.map((m) => {
       const [y, mo] = m.split("-").map(Number);
       return new Date(Date.UTC(y, mo - 1, 1)).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
@@ -679,23 +688,25 @@
   const ex = { page: 0, sortKey: "sale_price", sortDir: "desc", results: [] };
 
   function initExplorer() {
-    const uSel = $("#ex-university"), cSel = $("#ex-city");
-    fillSelect(uSel, uniOptions(), "All universities");
-    fillSelect(cSel, cityOptions(""), "All cities");
-    uSel.addEventListener("change", () => { fillSelect(cSel, cityOptions(uSel.value), "All cities"); runExplorer(true); });
+    ["#ex-include-excluded"].forEach((sel) => $(sel).addEventListener("change", () => { runExplorer(true); Filters.writeUrl(); }));
+    $("#ex-search").addEventListener("input", () => { runExplorerDebounced(true); writeUrlDebounced(); });
 
-    const miles = $("#ex-miles");
-    const maxMiles = Math.ceil(Math.max(...ALL.map((r) => r.miles_to_campus)) * 2) / 2;
-    miles.max = String(maxMiles); miles.value = String(maxMiles);
-    const updateMilesLabel = () => { $("#ex-miles-label").textContent = Number(miles.value) >= maxMiles ? "Any" : `${Number(miles.value).toFixed(1)} mi`; };
-    miles.addEventListener("input", () => { updateMilesLabel(); runExplorerDebounced(true); });
-    updateMilesLabel();
-
-    ["#ex-city", "#ex-beds", "#ex-include-excluded"].forEach((s) => $(s).addEventListener("change", () => runExplorer(true)));
-    ["#ex-search", "#ex-min", "#ex-max"].forEach((s) => $(s).addEventListener("input", () => runExplorerDebounced(true)));
+    // The explorer's own settings travel in the shareable link alongside the page filters
+    const SORTS = Array.from($("#ex-sort").options).map((o) => o.value);
+    Filters.registerParam("q", { read: () => $("#ex-search").value.trim(), write: (v) => { $("#ex-search").value = v.slice(0, 80); } });
+    Filters.registerParam("sort", {
+      read: () => { const v = `${ex.sortKey}:${ex.sortDir}`; return v === "sale_price:desc" ? "" : v; },
+      write: (v) => {
+        const [k, d] = v.split(":");
+        const keys = Array.from(document.querySelectorAll("#ex-table th[data-sort]")).map((th) => th.dataset.sort);
+        if (keys.includes(k) && (d === "asc" || d === "desc")) { ex.sortKey = k; ex.sortDir = d; if (SORTS.includes(v)) $("#ex-sort").value = v; }
+      },
+    });
+    Filters.registerParam("all_prices", { read: () => ($("#ex-include-excluded").checked ? "1" : ""), write: (v) => { $("#ex-include-excluded").checked = v === "1"; } });
+    Filters.readExtraParams();
 
     $("#ex-sort").addEventListener("change", (e) => {
-      const [k, d] = e.target.value.split(":"); ex.sortKey = k; ex.sortDir = d; runExplorer(true);
+      const [k, d] = e.target.value.split(":"); ex.sortKey = k; ex.sortDir = d; runExplorer(true); Filters.writeUrl();
     });
     $$("#ex-table th[data-sort]").forEach((th) => th.addEventListener("click", () => {
       const k = th.dataset.sort;
@@ -704,45 +715,40 @@
       const opt = `${ex.sortKey}:${ex.sortDir}`;
       $("#ex-sort").value = Array.from($("#ex-sort").options).some((o) => o.value === opt) ? opt : $("#ex-sort").value;
       runExplorer(true);
+      Filters.writeUrl();
     }));
 
     $("#ex-prev").addEventListener("click", () => { if (ex.page > 0) { ex.page--; renderExplorerPage(); } });
     $("#ex-next").addEventListener("click", () => { if ((ex.page + 1) * PAGE_SIZE < ex.results.length) { ex.page++; renderExplorerPage(); } });
     $("#ex-reset").addEventListener("click", () => {
       $("#ex-form").reset();
-      fillSelect(cSel, cityOptions(""), "All cities");
-      miles.value = String(maxMiles); updateMilesLabel();
       ex.sortKey = "sale_price"; ex.sortDir = "desc"; $("#ex-sort").value = "sale_price:desc";
       runExplorer(true);
+      Filters.writeUrl();
     });
     $("#ex-download").addEventListener("click", downloadResults);
 
     runExplorer(true);
+    Filters.writeUrl(); // the address now carries the explorer settings read from a shared link
   }
 
   const runExplorerDebounced = debounce(runExplorer, 180);
+  const writeUrlDebounced = debounce(() => Filters.writeUrl(), 400);
 
   function runExplorer(resetPage) {
     const q = $("#ex-search").value.trim().toLowerCase();
-    const u = $("#ex-university").value, c = $("#ex-city").value;
-    const minP = $("#ex-min").value === "" ? null : Number($("#ex-min").value);
-    const maxP = $("#ex-max").value === "" ? null : Number($("#ex-max").value);
-    const beds = $("#ex-beds").value;
-    const milesEl = $("#ex-miles");
-    const maxMi = Number(milesEl.value) >= Number(milesEl.max) ? null : Number(milesEl.value);
     const includeExcluded = $("#ex-include-excluded").checked;
     const terms = q ? q.split(/\s+/) : [];
 
+    // Page filters first (campus/city, year, bedrooms, price, miles, home features), then the search box
     const source = includeExcluded ? ALL : VALID;
-    ex.results = source.filter((r) =>
-      (!u || r.university === u) &&
-      (!c || cityKey(r) === c) &&
-      (minP == null || r.sale_price >= minP) &&
-      (maxP == null || r.sale_price <= maxP) &&
-      (!beds || (beds === "5+" ? r.beds >= 5 : r.beds === Number(beds))) &&
-      (maxMi == null || r.miles_to_campus <= maxMi) &&
-      (!terms.length || terms.every((t) => r._search.includes(t)))
-    );
+    ex.results = source.filter((r) => Filters.test(r) && (!terms.length || terms.every((t) => r._search.includes(t))));
+
+    const act = Filters.active();
+    $("#ex-filter-note").innerHTML = (act.length
+      ? `<span class="ex-filter-label">Page filters:</span> ${act.map((a) => `<span class="chip chip-static">${escapeHtml(a.label)}</span>`).join("")}`
+      : `<span class="ex-filter-label">No page filters applied.</span>`) +
+      ` <a href="#filters" class="ex-edit">Edit filters</a>`;
 
     const k = ex.sortKey, dir = ex.sortDir === "asc" ? 1 : -1;
     ex.results.sort((a, b) => {
@@ -767,7 +773,9 @@
       ? `<strong>${fmtInt(ex.results.length)}</strong> matching sales · median price <strong>${fmtMoney(med)}</strong>` +
         ` · median $/sq ft <strong>${fmtMoney(median(valid.map((r) => r.ppsf)))}</strong>` +
         (excludedShown ? ` · includes ${fmtInt(excludedShown)} outside the analysis range, which are not reflected in the medians` : "")
-      : "No sales match the selected criteria. Broader price or distance limits return more results.";
+      : Filters.errors().length
+        ? `<span class="ex-empty">No sales match: ${escapeHtml(Filters.errors().join(" "))}</span>`
+        : `<span class="ex-empty">No sales match the current filters${terms.length ? " and search" : ""}. Removing a filter${terms.length ? ", shortening the search" : ""} or widening a range returns more results.</span>`;
     renderExplorerPage();
   }
 

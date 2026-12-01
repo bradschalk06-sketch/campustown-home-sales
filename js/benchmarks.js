@@ -235,9 +235,13 @@
     const win = new Set(r.winners.map((w) => w.name));
     const w = r.winners[0];
     const overallMax = Math.max(...rows.filter((x) => x.sale_price != null).map((x) => x.sale_price));
-    // Effect of the city's single highest sale on its mean
-    const meanWithoutMax = (w.mean * w.n - w.max) / (w.n - 1);
-    const gapWithoutMax = (meanWithoutMax - w.median) / w.median;
+    // Effect of removing the city's single highest sale: recompute BOTH the mean and the median
+    // from the remaining sales (the median can move too when one value is removed).
+    const prices = rows.filter((x) => x.city === w.name && x.sale_price != null).map((x) => x.sale_price).sort((a, b) => a - b);
+    const rest = prices.slice(0, -1);
+    const meanWithoutMax = Calc.mean(rest);
+    const medianWithoutMax = Calc.median(rest);
+    const gapWithoutMax = (meanWithoutMax - medianWithoutMax) / medianWithoutMax;
     const runnerUp = r.cities.find((c) => !win.has(c.name));
     const lead = r.winners.length === 1
       ? `${nameA(w.name)} has the largest gap: its mean sale price of ${num(money(w.mean))} is ${num(pct1(w.gap * 100))} above its median of ${num(money(w.median))}.`
@@ -246,7 +250,7 @@
     const rank = gapWithoutMax < runnerUp.gap
       ? ` That would place it below ${esc(runnerUp.name)} (${pct1(runnerUp.gap * 100)}).`
       : "";
-    const why = `<p><strong>Why:</strong> one recorded sale of ${money(w.max)}${highest} pulls the mean upward, while the median is unaffected by a single extreme value. Without that sale, ${esc(w.name)}'s mean would be ${money(meanWithoutMax)}, ${pct1(gapWithoutMax * 100)} above the median.${rank} The remaining gap reflects a smaller group of high-priced sales above the typical home.</p>`;
+    const why = `<p><strong>Why:</strong> one recorded sale of ${money(w.max)}${highest} pulls the mean upward, while a median barely responds to a single extreme value. Recalculated without that sale, ${esc(w.name)}'s median ${medianWithoutMax === w.median ? `stays at ${money(medianWithoutMax)}` : `would be ${money(medianWithoutMax)}`} and its mean would be ${money(meanWithoutMax)}, ${pct1(gapWithoutMax * 100)} above the median.${rank} The remaining gap reflects a smaller group of high-priced sales above the typical home.</p>`;
     set("q2-answer", `<p>${lead}</p>${why}`);
     set("q2-note", `All ${api.fmtInt(rows.filter((x) => x.sale_price != null).length)} rows, with no price range applied. Gap = (mean − median) ÷ median.`);
     set("q2-key", keyHtml([["sw-mean", "Mean"], ["sw-median", "Median"], ["sw-a", "Largest gap"]]));
