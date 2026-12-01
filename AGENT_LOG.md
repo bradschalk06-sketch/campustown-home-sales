@@ -92,3 +92,20 @@ Checked or changed: I reviewed the completed dashboard, merged Pull Request #1 i
   - The existing site still loads with the expanded file and shows the same numbers.
   - The five original dataset files are unchanged.
 - **Deviation from the approved plan:** the plan called for a second file, `site_sales_v2.csv`. The agent extended the existing `site_sales.csv` instead, to avoid a near-duplicate 5 MB file. It said so in the PR.
+
+## 2026-12-01: Design round 1, typography, color system and light/dark mode (PR B)
+
+- **Asked:** "PR A is approved and merged. The calculation foundation looks good. Please proceed with PR B, the first design round, as planned. Maintain the existing professional housing-research aesthetic, introduce a consistent color and typography system, and implement a fully functional light/dark mode toggle. Make sure charts, text, tables, filters, and eventually the interactive map will remain readable in both themes. Keep this as a separate, reviewable pull request. Do not merge it until we've reviewed the implementation and desktop/mobile screenshots."
+- **Agent produced:**
+  - **Typography:** Source Serif 4 for page headings and Inter for interface text and figures. Both are free, open-source Google Fonts, stored in `fonts/` with their licenses.
+  - **Color system:** the stylesheet now uses named color variables throughout, with a dark version of each, so every component switches theme together.
+  - **Theme toggle:** a sun/moon button in the top bar. The first visit follows the device setting, the visitor's choice is remembered, and the theme is set before the page draws so it never flashes the wrong colors.
+  - **Charts:** they read their colors from the theme and redraw when it changes.
+  - **Map:** color variables for the markers are already defined for PR E.
+  - **Screenshots:** saved in `docs/screenshots/design-round-1/`.
+- **Checked:**
+  - Headless Chrome at desktop (1440 px), tablet (820 px) and phone (390 px) widths, in both themes, with no JavaScript errors and no sideways page scrolling.
+  - Both font files load, and their status reads "loaded."
+  - Clicking the toggle changes the page, the charts and the button's label; the choice survives a reload; clicking again restores light mode.
+  - Every number on the page is unchanged.
+- **Fixed during review:** on a phone, the site name wrapped onto two lines once the toggle button was added, and in dark mode the hero band blended into the page below it. Both were fixed before the pull request.
