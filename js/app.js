@@ -226,6 +226,8 @@
     const shared = { C, themeHooks, charts, fmtMoney, fmtMoneyShort, fmtInt, fmtDays, escapeHtml, shortUni, summarize };
     MapFilter.init(ALL, shared);     // map filter: sets the campus-area / city filter
     Compare.init(ALL, shared);       // side-by-side comparison of two markets
+    // Q7–Q10: their own inputs, on every row (never the page filters)
+    Interactive.init(CALC_ROWS, Object.assign({}, shared, { fontFamily: getComputedStyle(document.body).fontFamily }));
     initOverview();
     initUniversities();
     initSpotlight();

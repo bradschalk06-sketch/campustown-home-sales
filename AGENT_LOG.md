@@ -188,3 +188,29 @@ Checked or changed: I reviewed the completed dashboard, merged Pull Request #1 i
   - On phones, national markers overlapped and the scale bar covered a label.
   - Two test failures came from the test setup: the map skipped 54 outlying sales outside the frame, and one "empty market" filter combination wasn't actually empty. Both tests were corrected.
   - A width sweep showed the navigation overflowing between 880 and 1,180 px.
+
+## 2026-12-11: Interactive graded questions Q7–Q10 (PR F)
+
+- **Asked:** "PR E is approved. Proceed with PR F after the merge. Implement Q7–Q10 as a dedicated Interactive Questions section, with a clearly written answer and an appropriate chart for each question." The prompt spelled out each question's inputs and rules, and required: answers and charts that update on every change; inputs that accept any valid number, not only presets; independence from conflicting page filters; meaningful explanations for empty results; every tied winner; shareable settings; and tests against independent answers, including boundary values, in both themes and on phones. It also asked, for the later design round, for an accessible location list for the map and an accessibility check of the comparison table.
+- **Agent produced:**
+  - A new section, "04 · Explore the market," built by `js/interactive.js` on top of the `js/calc.js` functions verified in PR A. It uses all rows, so the page filters never apply.
+  - **Q7:** a number box for an exact bedroom count, and a bar chart of all 18 cities' medians, with "No sales" shown where a city has none.
+  - **Q8:** minimum and maximum price boxes, inclusive and clamped to $10K–$5M, with the clamp stated. A bar chart shows each city's median days on market, using only sales with both dates.
+  - **Q9:** a city and a year. A column chart shows January–December, zero months included, from every dated sale with no price range applied.
+  - **Q10:** a campus area, a maximum budget and minimum bedrooms. A histogram of distances to campus has a dashed median line.
+  - **Ties:** every tied winner is named in the answer and highlighted in the chart and table.
+  - **Invalid and empty inputs:** these replace the answer with an explanation and clear the chart, so no misleading statistic is shown.
+  - **Shareable:** all eight settings are saved in the link.
+- **Checked:**
+  - New `scripts/check_interactive.py`, 53 checks, all passing against pandas on the original CSV. It covers 33 sets of inputs, including:
+    - ties of three and four winners (Q8 at $200K–$400K; Q9 for Carrboro in 2025)
+    - a one-dollar range ($250,000–$250,000)
+    - ranges below or above the analysis limits
+    - 0, 34 and 35 bedrooms
+    - years with no data, and invalid entries
+  - The answers are identical with five page filters set, a shared link restores everything in a fresh session, and the tables fit on a phone.
+  - All earlier checks still pass, in both themes at every width.
+- **Problems found:**
+  - The first test run timed out waiting for a value table hidden inside a collapsed section. The test now waits for the table to exist instead.
+  - A planned "letters in the year box" test was impossible, because number boxes accept no letters. It was replaced with an empty year and a two-digit year.
+  - The question labels first read "your input." They were changed to "adjustable" to keep the site's third-person voice.
