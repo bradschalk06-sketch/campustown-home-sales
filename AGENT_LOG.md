@@ -164,3 +164,27 @@ Checked or changed: I reviewed the completed dashboard, merged Pull Request #1 i
 - **Mistakes the agent's tests caught:**
   - The first link test failed. The filter module rewrote the page address on startup, which deleted the explorer's search and sort settings before the explorer could read them. It was fixed by reading from a copy of the original address. A further test now confirms the reopened page keeps the complete link in its address bar.
   - On phones, the screenshots showed the home-feature dropdowns cut off ("Unknow") and a missing space in "Hide filters (7)". Both were fixed.
+
+## 2026-12-11: Map filter and side-by-side comparison (PR E)
+
+- **Asked:** "ok lets keep going from where we left off". This picks up the approved plan at PR E after a ten-day break, with four days left before the deadline.
+- **Agent produced:**
+  - **Map: a change from the approved plan.** The plan called for map tiles from CARTO/OpenStreetMap. Both services are blocked in the agent's test environment, so it couldn't verify or screenshot a tile map. It built a self-contained SVG map instead: Census state outlines (public-domain `us-atlas`) drawn with d3-geo, with no outside map service.
+  - **National view:** one marker per campus area, sized by the sales matching the other filters. Clicking or pressing Enter on a marker sets the campus-area filter and zooms in.
+  - **Zoomed view:** every matching sale is drawn as a faint dot, with a marker for each city and a scale bar. Clicking a city sets the city filter; clicking it again, or using "All campus areas," widens the view. The map also follows the filter menu, chips, reset and shared links.
+  - **New "Compare two markets" section:** two campus areas or two cities side by side on six measures (sales, median price, $/sq ft, days on market, living area, miles to campus), with paired bars and a "Difference" column.
+  - **Comparison behavior:** it respects the page filters except campus area or city, offers a swap button, explains identical or empty selections, and is saved in the shareable link.
+  - **Navigation:** the menu now collapses below 1,200 px, because eight links overflowed on laptop-width screens.
+- **Checked:**
+  - New `scripts/check_map_compare.py`, 25 checks, all passing:
+    - marker counts against pandas, with and without other filters
+    - map clicks, keyboard selection, the filter menu moving the map, and shared links opening zoomed in
+    - all 12 comparison values against pandas, for campus areas, for cities, and with page filters
+    - swap, identical and empty selections
+    - the comparison restored from a shared link in a fresh browser session
+  - The filter, Q1–Q6 and calculation checks still pass. Both themes were checked at desktop, tablet and phone widths.
+- **Mistakes the agent caught and fixed:**
+  - The zoomed map was nearly empty, with markers and text too small. Sizes were calculated from the map's width, but large screens are limited by its height. Fixed, and the plotted sales now give the view context.
+  - On phones, national markers overlapped and the scale bar covered a label.
+  - Two test failures came from the test setup: the map skipped 54 outlying sales outside the frame, and one "empty market" filter combination wasn't actually empty. Both tests were corrected.
+  - A width sweep showed the navigation overflowing between 880 and 1,180 px.

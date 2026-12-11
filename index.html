@@ -35,6 +35,7 @@
       <div class="topbar-actions">
       <nav id="site-nav" class="nav" aria-label="Sections">
         <a href="#overview">Overview</a>
+        <a href="#compare">Compare</a>
         <a href="#benchmarks">Benchmarks</a>
         <a href="#universities">Universities</a>
         <a href="#spotlight">Champaign–Urbana</a>
@@ -178,6 +179,22 @@
           </article>
         </div>
 
+        <article class="card map-card" id="map">
+          <div class="card-head card-head-row">
+            <div>
+              <h3>Where the sales are</h3>
+              <p class="card-sub">Marker size shows sales from $10,000 to $5,000,000 that match the other filters. Positions are the median
+                location of each campus area's or city's sales.</p>
+            </div>
+            <button type="button" class="btn btn-ghost" id="map-back" hidden>← All campus areas</button>
+          </div>
+          <p class="map-status" id="map-status" role="status" aria-live="polite"></p>
+          <div class="map-frame">
+            <svg id="map-svg" viewBox="0 0 975 610" role="group" aria-label="Map of campus areas and cities. Each marker is a button that filters the page." preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+          <p class="map-credit">State outlines: U.S. Census Bureau cartographic boundaries (via us-atlas), Albers USA projection.</p>
+        </article>
+
         <div class="grid-2">
           <article class="card">
             <div class="card-head">
@@ -197,12 +214,48 @@
       </div>
     </section>
 
-    <!-- 2. MARKET BENCHMARKS (graded questions Q1–Q6; full dataset, not affected by filters) -->
-    <section id="benchmarks" class="section section-alt">
+    <!-- COMPARE TWO MARKETS (follows the page filters except campus area / city) -->
+    <section id="compare" class="section section-alt">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="eyebrow">02 · Market benchmarks</p>
+            <p class="eyebrow">02 · Compare two markets</p>
+            <h2>Side-by-side market comparison</h2>
+            <p class="section-sub">Two campus areas or two cities compared on the same measures. The page filters apply here as well,
+              except the campus-area or city filter, which the two selections replace.</p>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Compare campus areas or cities" id="cmp-type">
+            <button role="tab" aria-selected="true" data-type="u">Campus areas</button>
+            <button role="tab" aria-selected="false" data-type="c">Cities</button>
+          </div>
+        </div>
+        <article class="card cmp-card">
+          <div class="cmp-pick">
+            <label class="field cmp-pick-a"><span id="cmp-a-label">Campus area A</span><select id="cmp-a"></select></label>
+            <button type="button" class="btn btn-ghost cmp-swap" id="cmp-swap" aria-label="Swap A and B" title="Swap A and B">⇄</button>
+            <label class="field cmp-pick-b"><span id="cmp-b-label">Campus area B</span><select id="cmp-b"></select></label>
+          </div>
+          <div class="ex-filter-note" id="cmp-filters"></div>
+          <div class="cmp-msg" id="cmp-msg" role="status" hidden></div>
+          <div class="cmp-table" role="table" aria-label="Comparison of the two selected markets">
+            <div class="cmp-row cmp-head" role="row">
+              <div class="cmp-metric" role="columnheader">Measure</div>
+              <div class="cmp-cell cmp-a" role="columnheader"><span class="cmp-key key-a"></span><span id="cmp-head-a"></span></div>
+              <div class="cmp-cell cmp-b" role="columnheader"><span class="cmp-key key-b"></span><span id="cmp-head-b"></span></div>
+              <div class="cmp-diff" role="columnheader">Difference</div>
+            </div>
+            <div id="cmp-rows" role="rowgroup"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. MARKET BENCHMARKS (graded questions Q1–Q6; full dataset, not affected by filters) -->
+    <section id="benchmarks" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">03 · Market benchmarks</p>
             <h2>Six benchmarks across all 18 cities and 11 campus areas</h2>
             <p class="section-sub">Each benchmark uses the complete dataset under the rules stated with it. These figures are
               fixed: they do not change with the filters elsewhere on the page. Leading cities and campus areas are
@@ -215,11 +268,11 @@
     </section>
 
     <!-- 3. UNIVERSITY COMPARISON -->
-    <section id="universities" class="section">
+    <section id="universities" class="section section-alt">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="eyebrow">03 · University market comparison</p>
+            <p class="eyebrow">04 · University market comparison</p>
             <h2>Eleven campus markets, side by side</h2>
             <p class="section-sub">Each sale is assigned to its nearest campus by coordinates. The University of Illinois Urbana-Champaign is highlighted in <span class="swatch swatch-orange"></span> orange.</p>
           </div>
@@ -275,11 +328,11 @@
     </section>
 
     <!-- 3. CHAMPAIGN-URBANA SPOTLIGHT -->
-    <section id="spotlight" class="section section-alt">
+    <section id="spotlight" class="section">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="eyebrow">04 · Champaign–Urbana spotlight</p>
+            <p class="eyebrow">05 · Champaign–Urbana spotlight</p>
             <h2>Champaign, Urbana and Savoy</h2>
             <p class="section-sub" id="cu-summary">…</p>
           </div>
@@ -322,11 +375,11 @@
     </section>
 
     <!-- 4. PROPERTY EXPLORER -->
-    <section id="explorer" class="section">
+    <section id="explorer" class="section section-alt">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="eyebrow">05 · Property explorer</p>
+            <p class="eyebrow">06 · Property explorer</p>
             <h2>Individual home sales</h2>
             <p class="section-sub">Each record is a completed sale, presented as reported in the source data. A dash (—) indicates a value that was not reported. Results follow the filters in the market overview.</p>
           </div>
@@ -398,9 +451,9 @@
     </section>
 
     <!-- 5. METHODOLOGY -->
-    <section id="methodology" class="section section-alt">
+    <section id="methodology" class="section">
       <div class="wrap narrow">
-        <p class="eyebrow">06 · Methodology</p>
+        <p class="eyebrow">07 · Methodology</p>
         <h2>About the data and methods</h2>
         <p>The figures in this report are drawn from the College-town Home Sales dataset, version 1.0, which records
           <span data-stat="m-total">…</span> completed home sales near 11 university campuses between
@@ -478,6 +531,11 @@
   <script src="js/calc.js"></script>
   <script src="js/benchmarks.js"></script>
   <script src="js/filters.js"></script>
+  <script src="vendor/d3-array.min.js"></script>
+  <script src="vendor/d3-geo.min.js"></script>
+  <script src="vendor/topojson-client.min.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/compare.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
