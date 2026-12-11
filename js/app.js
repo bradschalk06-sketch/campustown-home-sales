@@ -193,6 +193,8 @@
         has_garage: num(d.has_garage),        // 1, 0, or null = not reported (Unknown)
         has_basement: num(d.has_basement),
         has_fireplace: num(d.has_fireplace),
+        latitude: num(d.latitude),            // map positions (median per city / campus area)
+        longitude: num(d.longitude),
         valid,
         // Price per sq ft: only where living area is recorded and above zero
         ppsf: price != null && sqft != null && sqft > 0 ? price / sqft : null,
@@ -221,6 +223,9 @@
     // (Q1–Q6 above are already built and never subscribe.)
     Filters.init(ALL);
     Filters.subscribe(() => { renderOverview(); runExplorer(true); });
+    const shared = { C, themeHooks, charts, fmtMoney, fmtMoneyShort, fmtInt, fmtDays, escapeHtml, shortUni, summarize };
+    MapFilter.init(ALL, shared);     // map filter: sets the campus-area / city filter
+    Compare.init(ALL, shared);       // side-by-side comparison of two markets
     initOverview();
     initUniversities();
     initSpotlight();

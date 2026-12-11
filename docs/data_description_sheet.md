@@ -291,6 +291,12 @@ The positions are calculated from the data each time the page loads (`cityLocati
 a city's marker away from where its homes are. These are summary points for the map, not official city centers or
 campus landmarks.
 
+**Campus-area markers** on the national map use the same method at the campus-area level: the median latitude and median
+longitude of all sales assigned to that university (the `university` column). When a campus area is selected, the map
+zooms in and also draws each matching sale at its own recorded coordinates. State outlines come from the U.S. Census
+Bureau's 2017 cartographic boundary files, as redistributed in the public-domain `us-atlas` package (Albers USA
+projection); they are not part of the dataset.
+
 | City | Campus area | Sales | Latitude | Longitude |
 |---|---|---:|---:|---:|
 | Ann Arbor, MI | University of Michigan | 3,021 | 42.273870 | -83.755380 |

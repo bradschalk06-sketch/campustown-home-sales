@@ -66,6 +66,7 @@ The median sale price for all 11 universities also matches the SQL output exactl
 
 - `scripts/verify_part2.py` recomputes every answer with pandas on the original CSV and with SQL on the SQLite copy, and compares the results with the site's calculation code (`js/calc.js`). That covers Q1–Q10 plus 31 visitor-input cases for Q7–Q10.
 - `scripts/check_filters.py` checks the shared page filters in a browser. It compares 18 filter settings and combinations with pandas, checks that the slider and the number boxes stay in sync, that "Unknown" home features stay separate from "No", and that conflicting ranges are handled, and confirms that a copied link reproduces the same view in a fresh browser session.
+- `scripts/check_map_compare.py` checks the map and the comparison in a browser. It compares the marker counts and every comparison value with pandas, and tests map selection by mouse, keyboard, filter menu and shared link.
 - `scripts/check_benchmarks_display.py` opens the site in a browser and compares all 279 values shown in the Q1–Q6 value tables, and the leaders named in each written answer, with an independent pandas calculation. It also confirms that Q1–Q6 don't change when every filter on the page and the theme are changed, and that the tables fit on a 390 px phone screen without sideways scrolling.
 
 Both checks pass. Each was also shown to fail when a deliberate error was planted: a $1 change to the price cap in PR A, and whole-number rounding of days on market in PR C.
@@ -94,6 +95,8 @@ Both checks pass. Each was also shown to fail when a deliberate error was plante
 | `index.html` | The site |
 | `css/styles.css`, `js/app.js` | Styles, and all data processing and interaction |
 | `vendor/` | Chart.js and Papa Parse, with licenses |
+| `js/filters.js`, `js/map.js`, `js/compare.js` | Shared page filters and shareable links; the map filter; the side-by-side comparison |
+| `vendor/us-states-albers-10m.json` | U.S. state outlines for the map (Census Bureau cartographic boundaries via the public-domain `us-atlas` package), drawn with d3-geo and topojson-client |
 | `fonts/` | Inter and Source Serif 4 (free, open-source SIL OFL fonts from Google Fonts), served locally, with licenses |
 | `docs/screenshots/` | Review screenshots from each design round |
 | `data/site_sales.csv` | Made by `scripts/build_site_data.py`. All rows, 21 of the 34 columns |
