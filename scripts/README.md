@@ -17,6 +17,8 @@ Unless you switch to a framework that needs a build step (and update `.github/wo
 | `check_filters.py` | Browser check of the shared filters: 18 filter settings and combinations compared with pandas (number of sales, median price, explorer count); slider and number-box sync; "Unknown" kept separate from "No"; conflicting ranges; shareable links reopened in a fresh browser session; unrecognized link values; Q1–Q6 unaffected; phone layout. Same requirements as above. |
 | `check_map_compare.py` | Browser check of the map filter and the side-by-side comparison: marker counts and all comparison values against pandas, with and without page filters; map selection by click, keyboard, filter menu and shared link; empty and identical selections; Q1–Q6 unaffected. |
 | `check_interactive.py` | Browser check of Q7–Q10 over 33 input sets (boundaries, ties, empty results, invalid inputs) against pandas, plus independence from page filters, shared links and phone layout. |
+| `check_design_round2.py` | Browser check of design round 2: scorecard values against pandas, accessible sort buttons, map location list, comparison table roles, Q10 median line, navigation targets. |
+| `check_insights.py` | Browser check of the Insights section: P1's table and figures against pandas, headline means against SQL, P1/P2 word counts, P2 draft label. |
 | `run_calc.js` | Runs the website's calculation module (`js/calc.js`) in Node so `verify_part2.py` can compare it. |
 
 Run from the repository root: `python3 scripts/build_site_data.py`, then `python3 scripts/verify_part2.py` (needs pandas and Node.js).
