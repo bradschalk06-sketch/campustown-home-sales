@@ -369,7 +369,7 @@
         interaction: { mode: "index", intersect: false },
         plugins: { tooltip: { callbacks: { label: (c) => c.dataset.yAxisID === "y1" ? ` Median price: ${fmtMoney(c.raw)}` : ` Sales: ${fmtInt(c.raw)}` } } },
         scales: {
-          x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 9 } },
+          x: { grid: { display: false }, title: { display: true, text: "Month of sale" }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 9 } },
           y: { position: "left", beginAtZero: true, title: { display: true, text: "Sales" } },
           y1: { position: "right", grid: { display: false }, ticks: { callback: (v) => fmtMoneyShort(v) }, title: { display: true, text: "Median price" } },
         },
@@ -382,8 +382,8 @@
       options: {
         plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${fmtPct(c.raw / 100)} of sales (${fmtInt(c.dataset.counts[c.dataIndex])})` } } },
         scales: {
-          x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true } },
-          y: { beginAtZero: true, ticks: { callback: (v) => v + "%" } },
+          x: { grid: { display: false }, title: { display: true, text: "Sale price ($100,000 bands)" }, ticks: { maxRotation: 0, autoSkip: true } },
+          y: { beginAtZero: true, title: { display: true, text: "Share of sales" }, ticks: { callback: (v) => v + "%" } },
         },
       },
     });
@@ -665,7 +665,7 @@
         interaction: { mode: "index", intersect: false },
         plugins: { tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${fmtMoney(c.raw)}`, afterBody: (items) => ` ${fmtInt(cityStats[items[0].dataIndex].sales)} sales` } } },
         scales: {
-          x: { grid: { display: false }, ticks: { font: { weight: "600", size: 13 } } },
+          x: { grid: { display: false }, ticks: { font: (ctx) => ({ weight: "600", size: ctx.chart.width < 300 ? 10 : ctx.chart.width < 420 ? 11 : 13 }), maxRotation: 0, autoSkip: false } },
           y: { beginAtZero: true, ticks: { callback: fmtMoneyShort }, title: { display: true, text: "Median sale price" } },
           y1: { position: "right", beginAtZero: true, grid: { display: false }, ticks: { callback: (v) => "$" + v }, title: { display: true, text: "Median $ / sq ft" } },
         },
@@ -676,7 +676,7 @@
     charts.cuDom = new Chart($("#chart-cu-dom"), {
       type: "bar",
       data: {
-        labels: buckets.map((b) => b[0] + " days"),
+        labels: buckets.map((b) => b[0]),
         datasets: cityStats.map((d) => {
           const dom = d.rows.filter((r) => r.dom != null).map((r) => r.dom);
           const counts = buckets.map(([, lo, hi]) => dom.filter((x) => x >= lo && x <= hi).length);
@@ -684,8 +684,11 @@
         }),
       },
       options: {
-        plugins: { tooltip: { callbacks: { label: (c) => ` ${c.dataset.label.split(" (")[0]}: ${fmtPct(c.raw / 100)} (${fmtInt(c.dataset.counts[c.dataIndex])} sales)` } } },
-        scales: { x: { grid: { display: false }, ticks: { maxRotation: 0 } }, y: { beginAtZero: true, ticks: { callback: (v) => v + "%" } } },
+        plugins: { tooltip: { callbacks: { title: (items) => `${items[0].label} days on market`, label: (c) => ` ${c.dataset.label.split(" (")[0]}: ${fmtPct(c.raw / 100)} (${fmtInt(c.dataset.counts[c.dataIndex])} sales)` } } },
+        scales: {
+          x: { grid: { display: false }, title: { display: true, text: "Days from listing to contract" }, ticks: { maxRotation: 0, autoSkip: false, font: (ctx) => ({ size: ctx.chart.width < 420 ? 10 : 12 }) } },
+          y: { beginAtZero: true, title: { display: true, text: "Share of listed sales" }, ticks: { callback: (v) => v + "%" } },
+        },
       },
     });
 
@@ -709,11 +712,12 @@
       ds.data = data.map((d) => d[metric]);
       ds.backgroundColor = data.map((d) => (d.cu ? C.orange : C.navyLight));
       ds.metric = metric;
-      charts.cities.options.scales.x.ticks = { callback: metric === "sales" ? (v) => fmtInt(v) : metric === "medianPpsf" ? (v) => "$" + v : fmtMoneyShort };
+      charts.cities.options.scales.x.ticks = { callback: metric === "sales" ? (v) => fmtInt(v) : metric === "medianPpsf" ? (v) => "$" + v : fmtMoneyShort, maxRotation: 0 };
+      charts.cities.options.scales.x.title = { display: true, text: metric === "sales" ? "Number of sales ($10K–$5M)" : metric === "medianPpsf" ? "Median price per square foot" : "Median sale price" };
       charts.cities.update();
     };
     $$("#city-metric button").forEach((b) => b.addEventListener("click", () => {
-      $$("#city-metric button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+      $$("#city-metric button").forEach((x) => { x.setAttribute("aria-selected", String(x === b)); x.setAttribute("aria-pressed", String(x === b)); });
       renderCities(b.dataset.metric);
     }));
     themeHooks.push(() => {

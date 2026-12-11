@@ -296,3 +296,24 @@ Checked or changed: I reviewed the completed dashboard, merged Pull Request #1 i
   - The browser suites: 26, 53, 25 and 56 checks, plus the Q1–Q6 display check.
   - `verify_part2.py` and `verify_stats.py`.
   - Both themes at desktop, tablet and phone widths: all passing.
+
+## 2026-12-11: Design round 3 and final rubric audit (PR I)
+
+- **Asked:** "Please proceed with PR I, our third and final design round … a comprehensive final quality review against the complete 140-point assignment rubric … Do not make unnecessary major structural changes. Preserve the working functionality and original datasets. Create PR I as a separate pull request with final screenshots. Do not merge until we review it. Also prepare the exact Canvas submission text …"
+- **Agent produced:**
+  - **Chart polish.**
+    - Axis titles added to the overview trend chart (x axis), the sale price distribution chart, the Champaign–Urbana days-on-market chart and the all-cities chart. The all-cities chart's x-axis title follows the selected measure.
+    - The days-on-market tooltip now has a title.
+    - On narrow phones, the Champaign–Urbana chart labels shrink so they no longer overlap. This was checked at 360 and 390 px.
+  - **Explorer table.**
+    - The table now fits at 1,100–1,440 px, where its last columns had been cut off behind an inner scroll.
+    - It becomes cards below 900 px. Before, it scrolled sideways inside its card at tablet widths.
+  - **Accessibility.**
+    - The "Campus areas / Cities" and city-measure toggles use `aria-pressed` buttons instead of tab roles that had no tab panels.
+    - Added a skip link and a `<noscript>` notice. The footer now links to the source code.
+  - **Audit.**
+    - `docs/RUBRIC_AUDIT.md` maps every rubric item to evidence and marks its status, with the Canvas text at the end.
+    - Final screenshots are in `docs/screenshots/design-round-3/`, at desktop, tablet and phone widths in light and dark themes.
+- **Checked:** every suite was rerun. The results are recorded in `docs/RUBRIC_AUDIT.md`.
+- **Corrected along the way:**
+  - The first version of the chart change stopped Chart.js from skipping and rotating labels. On phones this made the Champaign/Urbana labels and the days-on-market labels run into each other. The screenshot review caught it. The " days" suffix moved into the axis title, and the font size now scales with chart width.

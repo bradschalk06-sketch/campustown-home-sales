@@ -145,7 +145,7 @@ The site was built with **Claude Code on the web, Anthropic's AI coding agent (m
 | #8 | Q7–Q10 interactive questions |
 | #9 | **Design round 2:** consolidated scorecard, accessible sorting, map list, navigation |
 | #10 | Insights (P1, P2), methodology and this README |
-| #11 | **Design round 3:** final polish (to follow) |
+| #11 | **Design round 3:** final chart polish (axis titles, phone labels), explorer table fit, toggle accessibility, skip link; full rubric audit in `docs/RUBRIC_AUDIT.md` |
 
 Screenshots from each review round are in `docs/screenshots/`.
 
