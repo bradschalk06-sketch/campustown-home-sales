@@ -2,7 +2,7 @@
 
 Reads P1's text and table in headless Chrome and compares every figure with an independent pandas calculation on
 the ORIGINAL CSV, and the headline means with SQL on the SQLite copy. Also checks P1's word count (150-300), that
-P2 is present with its supporting table, and that the draft label is shown until the author approves P2.
+P2 is present with its supporting table, and that P2 is final, with its required content and no draft label.
 
 Needs pandas, playwright, Google Chrome and a local server:  python3 -m http.server 8765
 """
@@ -62,7 +62,10 @@ async def main():
         p2 = await pg.inner_text("#p2 .insight-text")
         ok(150 <= len(p2.split()) <= 300 and await pg.evaluate("document.querySelectorAll('#p2 tbody tr').length") == 6,
            f"P2 present ({len(p2.split())} words) with its 6-row supporting table")
-        ok(await pg.is_visible("#p2-draft"), "P2 shows the 'Draft: awaiting author review' label until approved")
+        ok(await pg.query_selector("#p2-draft") is None and "Draft" not in await pg.inner_text("#p2"),
+           "P2 is final: no draft label")
+        ok("Claude Code" in p2 and "Claude Opus 5.5" in p2 and "portfolio" in p2 and "median" in p2 and "pull request" in p2
+           and "Jupyter" in p2 and "verification" in p2, "P2 keeps the agent and model, portfolio experience, Q2 correction, PR reviews, verification and the pandas/SQL/Jupyter comparison")
         ok(not errs, "no JavaScript errors")
         await b.close()
 

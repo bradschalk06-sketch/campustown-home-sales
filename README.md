@@ -125,7 +125,7 @@ python3 scripts/check_insights.py
 
 ## Development process and coding-agent workflow
 
-The site was built with **Claude, Anthropic's AI coding agent (model: Claude Opus 5.5)**, working in a cloud workspace connected to this repository. The workflow was the same for every stage:
+The site was built with **Claude Code on the web, Anthropic's AI coding agent (model: Claude Opus 5.5)**, in a single session (https://claude.ai/code/session_01PVPF22P7nE5y6S3KPRJ9Ua) working in a cloud workspace connected to this repository. Every agent commit carries the platform's attribution trailer, `Co-Authored-By: Claude Opus 5.5`. The workflow was the same for every stage:
 
 1. **Plan first.** The agent read `AGENTS.md`, the data description sheet and the assignment, then proposed a plan. Nothing large was built before the plan was approved.
 2. **One feature branch and pull request per stage.** The agent never committed to `main`.

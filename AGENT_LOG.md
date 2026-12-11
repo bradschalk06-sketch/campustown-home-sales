@@ -276,3 +276,23 @@ Checked or changed: I reviewed the completed dashboard, merged Pull Request #1 i
   - The agent's first P1 draft guessed at causes of the extreme prices (non-market transfers, data-entry errors), which the data sheet doesn't state. It was replaced with the sheet's own context: a median of $410,000 and a 99th percentile of about $1.9 million.
   - A double negative ("falls −4.5%") was reworded.
   - The Q1–Q6 display check, which covers every value table on the page, caught the new P1 table being cut off on phones. Columns already stated in the text are now hidden there.
+
+## 2026-12-11: Finalizing P2 and verifying the model (PR H, update)
+
+- **Asked:** "P1 is approved, and I am satisfied with the overall direction and personal substance of P2 … 1. Verify the exact Claude Code model and family used for this project … If it cannot be verified, remove that specific model claim … 2. Finalize P2 and remove the visible 'Draft: awaiting author review' label … 3. Rerun the Insights checks and relevant regression tests after these final edits."
+- **Model verification:** the agent checked two independent sources instead of relying on its own statement.
+  - **Runtime configuration:** this session's configuration identifies the model as Claude Opus 5.5 (`claude-opus-5-5`).
+  - **Commit trailers:** all 11 agent commits, made on November 17, December 1 and December 11, carry the platform-supplied trailer `Co-Authored-By: Claude Opus 5.5` and the same session link, `https://claude.ai/code/session_01PVPF22P7nE5y6S3KPRJ9Ua`.
+  - **Product:** the `claude.ai/code` address identifies the product as Claude Code on the web.
+
+  Because the model was verified, the claim stays in P2.
+- **Agent produced:**
+  - P2 now names "Claude Code, Anthropic's AI coding agent (model: Claude Opus 5.5)."
+  - The draft label is removed. The rest of the wording is exactly as I approved it (272 words).
+  - The README's workflow section names the product, model and session link.
+  - `check_insights.py` now confirms that P2 is final and keeps its required content.
+- **Checked:**
+  - `check_insights.py`: 8 of 8.
+  - The browser suites: 26, 53, 25 and 56 checks, plus the Q1–Q6 display check.
+  - `verify_part2.py` and `verify_stats.py`.
+  - Both themes at desktop, tablet and phone widths: all passing.
