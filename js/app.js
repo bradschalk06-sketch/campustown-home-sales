@@ -13,7 +13,9 @@
   const DATA_URL = "data/site_sales.csv";   // relative path for GitHub Pages
   const UIUC = "University of Illinois Urbana-Champaign";
   const CU_CITIES = ["Champaign", "Urbana", "Savoy"];
-  const PAGE_SIZE = 25;
+  // Explorer rows per page: 25 on wider screens; 10 on phones, where each sale is a card
+  const phoneQuery = window.matchMedia ? window.matchMedia("(max-width: 600px)") : { matches: false };
+  const pageSize = () => (phoneQuery.matches ? 10 : 25);
 
   const UNI_SHORT = {
     "University of Illinois Urbana-Champaign": "Illinois (UIUC)",
@@ -462,18 +464,25 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 2. University comparison
+  // Campus area scorecard (in the Q1–Q6 section; full dataset, never filtered)
   // ---------------------------------------------------------------------------
   let UNI_STATS = [];
   const UNI_METRICS = {
-    medianPrice: { title: "Median sale price by campus area", fmt: fmtMoney, axis: fmtMoneyShort, sub: "Ranked from highest to lowest, with sales counts shown on hover." },
-    medianPpsf: { title: "Median price per square foot by campus area", fmt: fmtMoney, axis: (v) => "$" + v, sub: "Based on sales with reported living area greater than zero." },
-    medianDom: { title: "Median days on market by campus area", fmt: fmtDays, axis: (v) => v + "d", sub: "Listing date to contract date, for sales with both dates reported." },
+    medianPrice: { title: "Median sale price by campus area", fmt: fmtMoney, axis: fmtMoneyShort, sub: "Ranked from highest to lowest." },
+    medianPpsf: { title: "Median price per square foot by campus area", fmt: fmtMoney, axis: (v) => "$" + v, sub: "Sales with reported living area greater than zero." },
+    medianDom: { title: "Median days on market by campus area", fmt: fmtDays, axis: (v) => v + "d", sub: "Listing date to contract date, for sales with both dates." },
     medianSqft: { title: "Median home size by campus area", fmt: (v) => fmtInt(v) + " sq ft", axis: (v) => fmtInt(v), sub: "Finished living area in square feet." },
+    sales: { title: "Number of sales by campus area", fmt: (v) => fmtInt(v) + " sales", axis: (v) => fmtInt(v), sub: "Sales from $10,000 to $5,000,000." },
   };
+  const signedPct1 = (n) => (n == null ? "—" : (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(1) + "%");
 
   function initUniversities() {
-    UNI_STATS = Array.from(groupBy(VALID, (r) => r.university), ([name, rows]) => ({ name, short: shortUni(name), ...summarize(rows) }));
+    // Q4 (2024→2025 change) and Q6 (tax burden) come from the verified calculation module
+    const q4 = new Map(Calc.q4(CALC_ROWS).areas.map((a) => [a.name, a.pctChange]));
+    const q6 = new Map(Calc.q6(CALC_ROWS).areas.map((a) => [a.name, a.taxPct]));
+    UNI_STATS = Array.from(groupBy(VALID, (r) => r.university), ([name, rows]) => ({
+      name, short: shortUni(name), ...summarize(rows), pctChange: q4.get(name), taxPct: q6.get(name),
+    }));
 
     charts.uni = new Chart($("#chart-uni"), {
       type: "bar",
@@ -485,33 +494,20 @@
       },
     });
 
-    const vol = [...UNI_STATS].sort((a, b) => b.sales - a.sales);
-    charts.uniVol = new Chart($("#chart-uni-volume"), {
-      type: "bar",
-      data: { labels: vol.map((d) => d.short), datasets: [{ data: vol.map((d) => d.sales), backgroundColor: vol.map((d) => (d.name === UIUC ? C.orange : C.navyLight)), borderRadius: 4, barPercentage: 0.78, full: vol.map((d) => d.name) }] },
-      options: {
-        indexAxis: "y",
-        plugins: { legend: { display: false }, tooltip: { callbacks: { title: (items) => items[0].dataset.full[items[0].dataIndex], label: (c) => ` ${fmtInt(c.raw)} sales (${fmtPct(c.raw / VALID.length)} of all)` } } },
-        scales: { x: { beginAtZero: true, ticks: { callback: (v) => fmtInt(v) } }, y: { grid: { display: false }, ticks: { font: { weight: "600" } } } },
-      },
-    });
-
     $$("#uni-metric button").forEach((b) => b.addEventListener("click", () => {
-      $$("#uni-metric button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+      $$("#uni-metric button").forEach((x) => { x.setAttribute("aria-pressed", String(x === b)); x.setAttribute("aria-selected", String(x === b)); });
       renderUniChart(b.dataset.metric);
     }));
-    themeHooks.push(() => {
-      renderUniChart(uniMetric);
-      charts.uniVol.data.datasets[0].backgroundColor = vol.map((d) => (d.name === UIUC ? C.orange : C.navyLight));
-    });
+    themeHooks.push(() => renderUniChart(uniMetric));
     renderUniChart("medianPrice");
-    setupSortableTable($("#uni-table"), UNI_STATS, renderUniTable, "medianPrice", "desc");
+    setupSortableTable($("#uni-table"), UNI_STATS, renderUniTable, "medianPrice", "desc", $("#uni-sort"));
   }
 
   let uniMetric = "medianPrice";
   function uniTooltip(c) {
     const d = UNI_STATS.find((x) => x.name === c.dataset.full[c.dataIndex]);
-    const lines = [` ${UNI_METRICS[uniMetric].fmt(c.raw)}`, ` ${fmtInt(d.sales)} sales`];
+    const lines = [` ${UNI_METRICS[uniMetric].fmt(c.raw)}`];
+    if (uniMetric !== "sales") lines.push(` ${fmtInt(d.sales)} sales`);
     if (uniMetric === "medianDom") lines.push(` Based on ${fmtInt(d.domN)} sales with both dates (${fmtPct(d.domCoverage, 0)})`);
     if (uniMetric === "medianPpsf") lines.push(` Based on ${fmtInt(d.ppsfN)} sales with reported living area`);
     return lines;
@@ -524,44 +520,91 @@
     $("#uni-chart-title").textContent = m.title;
     $("#uni-chart-sub").textContent = m.sub;
     const ds = charts.uni.data.datasets[0];
-    charts.uni.data.labels = data.map((d) => d.short);
+    charts.uni.data.labels = data.map((d) => (d.short === "Wisconsin–Madison" ? "UW–Madison" : d.short));
     ds.data = data.map((d) => d[metric]);
     ds.full = data.map((d) => d.name);
     ds.backgroundColor = data.map((d) => (d.name === UIUC ? C.orange : C.navy));
-    charts.uni.options.scales.x.ticks = { callback: m.axis };
+    charts.uni.options.scales.x.ticks = { callback: m.axis, maxRotation: 0, autoSkipPadding: 12 };
     charts.uni.update();
   }
 
   function renderUniTable(rows) {
+    // data-label repeats the column heading for the phone layout, where each row becomes a card
+    const td = (label, v) => `<td data-label="${label}">${v}</td>`;
     $("#uni-table tbody").innerHTML = rows.map((d) => `
       <tr class="${d.name === UIUC ? "highlight" : ""}">
-        <td class="text">${escapeHtml(d.name)}</td>
-        <td>${fmtInt(d.sales)}</td>
-        <td>${fmtMoney(d.medianPrice)}</td>
-        <td>${fmtMoney(d.medianPpsf)}</td>
-        <td>${fmtInt(d.medianSqft)}</td>
-        <td>${fmtDays(d.medianDom)}</td>
-        <td>${fmtPct(d.domCoverage, 0)}</td>
-        <td>${d.medianMiles == null ? "—" : d.medianMiles.toFixed(1)}</td>
+        <th scope="row" class="text">${escapeHtml(d.name)}</th>
+        ${td("Sales", fmtInt(d.sales))}
+        ${td("Median price", fmtMoney(d.medianPrice))}
+        ${td("Price change 2024–25", signedPct1(d.pctChange))}
+        ${td("Median $/sq ft", fmtMoney(d.medianPpsf))}
+        ${td("Median sq ft", fmtInt(d.medianSqft))}
+        ${td("Median days on market", fmtDays(d.medianDom))}
+        ${td("Days-on-market coverage", fmtPct(d.domCoverage, 0))}
+        ${td("Tax burden", d.taxPct == null ? "—" : d.taxPct.toFixed(2) + "%")}
+        ${td("Median miles to campus", d.medianMiles == null ? "—" : d.medianMiles.toFixed(1))}
       </tr>`).join("");
   }
 
+  // ---------------------------------------------------------------------------
+  // Accessible sortable column headings (scorecard and Property Explorer)
+  // Each sortable <th> gets a <button> with a visible direction icon and a spoken label;
+  // the <th> carries aria-sort for the active column.
+  // ---------------------------------------------------------------------------
+  function makeSortButtons(table, attr) {
+    table.querySelectorAll(`th[${attr}]`).forEach((th) => {
+      if (th.querySelector(".sort-btn")) return;
+      const label = th.textContent.trim();
+      th.dataset.label = label;
+      th.innerHTML = `<button type="button" class="sort-btn"><span class="sort-label">${escapeHtml(label)}</span><span class="sort-icon" aria-hidden="true"></span></button>`;
+    });
+  }
+  function updateSortButtons(table, attr, key, dir) {
+    table.querySelectorAll(`th[${attr}]`).forEach((th) => {
+      const btn = th.querySelector(".sort-btn");
+      const active = th.getAttribute(attr) === key;
+      const label = th.dataset.label;
+      if (active) {
+        th.setAttribute("aria-sort", dir === "asc" ? "ascending" : "descending");
+        btn.setAttribute("aria-label", `${label}: sorted ${dir === "asc" ? "ascending" : "descending"}. Select to sort ${dir === "asc" ? "descending" : "ascending"}.`);
+      } else {
+        th.removeAttribute("aria-sort");
+        btn.setAttribute("aria-label", `${label}: not sorted. Select to sort by this column.`);
+      }
+      btn.querySelector(".sort-icon").textContent = active ? (dir === "asc" ? "▲" : "▼") : "↕";
+      btn.classList.toggle("is-sorted", active);
+    });
+  }
+
   /** Click-to-sort for a summary table. */
-  function setupSortableTable(table, data, render, key, dir) {
+  function setupSortableTable(table, data, render, key, dir, select) {
     const state = { key, dir };
+    makeSortButtons(table, "data-key");
+    // Optional menu with the same choices (used on phones, where the heading row is hidden)
+    if (select) {
+      select.innerHTML = Array.from(table.querySelectorAll("th[data-key]")).map((th) => {
+        const k = th.dataset.key, l = th.dataset.label, text = th.classList.contains("text");
+        return text
+          ? `<option value="${k}:asc">${l} (A to Z)</option><option value="${k}:desc">${l} (Z to A)</option>`
+          : `<option value="${k}:desc">${l} (high to low)</option><option value="${k}:asc">${l} (low to high)</option>`;
+      }).join("");
+      select.addEventListener("change", () => { [state.key, state.dir] = select.value.split(":"); apply(); });
+    }
     const apply = () => {
       const sorted = [...data].sort((a, b) => {
         const x = a[state.key], y = b[state.key];
+        if (x == null && y == null) return 0;
+        if (x == null) return 1;
+        if (y == null) return -1;
         const cmp = typeof x === "string" ? x.localeCompare(y) : x - y;
         return state.dir === "asc" ? cmp : -cmp;
       });
-      table.querySelectorAll("th").forEach((th) => {
-        if (th.dataset.key === state.key) th.setAttribute("aria-sort", state.dir === "asc" ? "ascending" : "descending");
-        else th.removeAttribute("aria-sort");
-      });
+      updateSortButtons(table, "data-key", state.key, state.dir);
+      if (select) select.value = `${state.key}:${state.dir}`;
       render(sorted);
     };
-    table.querySelectorAll("th[data-key]").forEach((th) => th.addEventListener("click", () => {
+    table.querySelectorAll("th[data-key] .sort-btn").forEach((btn) => btn.addEventListener("click", () => {
+      const th = btn.closest("th");
       if (state.key === th.dataset.key) state.dir = state.dir === "asc" ? "desc" : "asc";
       else { state.key = th.dataset.key; state.dir = th.classList.contains("text") ? "asc" : "desc"; }
       apply();
@@ -693,6 +736,7 @@
   // 4. Property explorer
   // ---------------------------------------------------------------------------
   const ex = { page: 0, sortKey: "sale_price", sortDir: "desc", results: [] };
+  let pendingSortMenu = false;
 
   function initExplorer() {
     ["#ex-include-excluded"].forEach((sel) => $(sel).addEventListener("change", () => { runExplorer(true); Filters.writeUrl(); }));
@@ -706,27 +750,30 @@
       write: (v) => {
         const [k, d] = v.split(":");
         const keys = Array.from(document.querySelectorAll("#ex-table th[data-sort]")).map((th) => th.dataset.sort);
-        if (keys.includes(k) && (d === "asc" || d === "desc")) { ex.sortKey = k; ex.sortDir = d; if (SORTS.includes(v)) $("#ex-sort").value = v; }
+        if (keys.includes(k) && (d === "asc" || d === "desc")) { ex.sortKey = k; ex.sortDir = d; pendingSortMenu = true; }
       },
     });
     Filters.registerParam("all_prices", { read: () => ($("#ex-include-excluded").checked ? "1" : ""), write: (v) => { $("#ex-include-excluded").checked = v === "1"; } });
     Filters.readExtraParams();
+    makeSortButtons($("#ex-table"), "data-sort");
+    if (pendingSortMenu) syncSortMenu();
 
     $("#ex-sort").addEventListener("change", (e) => {
       const [k, d] = e.target.value.split(":"); ex.sortKey = k; ex.sortDir = d; runExplorer(true); Filters.writeUrl();
     });
-    $$("#ex-table th[data-sort]").forEach((th) => th.addEventListener("click", () => {
+    makeSortButtons($("#ex-table"), "data-sort");
+    $$("#ex-table th[data-sort] .sort-btn").forEach((btn) => btn.addEventListener("click", () => {
+      const th = btn.closest("th");
       const k = th.dataset.sort;
       if (ex.sortKey === k) ex.sortDir = ex.sortDir === "asc" ? "desc" : "asc";
       else { ex.sortKey = k; ex.sortDir = th.classList.contains("text") ? "asc" : "desc"; }
-      const opt = `${ex.sortKey}:${ex.sortDir}`;
-      $("#ex-sort").value = Array.from($("#ex-sort").options).some((o) => o.value === opt) ? opt : $("#ex-sort").value;
+      syncSortMenu();
       runExplorer(true);
       Filters.writeUrl();
     }));
 
     $("#ex-prev").addEventListener("click", () => { if (ex.page > 0) { ex.page--; renderExplorerPage(); } });
-    $("#ex-next").addEventListener("click", () => { if ((ex.page + 1) * PAGE_SIZE < ex.results.length) { ex.page++; renderExplorerPage(); } });
+    $("#ex-next").addEventListener("click", () => { if ((ex.page + 1) * pageSize() < ex.results.length) { ex.page++; renderExplorerPage(); } });
     $("#ex-reset").addEventListener("click", () => {
       $("#ex-form").reset();
       ex.sortKey = "sale_price"; ex.sortDir = "desc"; $("#ex-sort").value = "sale_price:desc";
@@ -734,9 +781,21 @@
       Filters.writeUrl();
     });
     $("#ex-download").addEventListener("click", downloadResults);
+    if (phoneQuery.addEventListener) phoneQuery.addEventListener("change", () => { ex.page = 0; renderExplorerPage(); });
 
     runExplorer(true);
     Filters.writeUrl(); // the address now carries the explorer settings read from a shared link
+  }
+
+  /** Keep the "Sort by" menu matching the table; add the choice if a heading picks one the menu lacks. */
+  function syncSortMenu() {
+    const sel = $("#ex-sort"), opt = `${ex.sortKey}:${ex.sortDir}`;
+    if (!Array.from(sel.options).some((o) => o.value === opt)) {
+      const th = document.querySelector(`#ex-table th[data-sort="${ex.sortKey}"]`);
+      const text = th.classList.contains("text") ? (ex.sortDir === "asc" ? "A to Z" : "Z to A") : (ex.sortDir === "asc" ? "low to high" : "high to low");
+      sel.add(new Option(`${th.dataset.label}: ${text}`, opt));
+    }
+    sel.value = opt;
   }
 
   const runExplorerDebounced = debounce(runExplorer, 180);
@@ -767,10 +826,7 @@
       return cmp * dir || a.listing_id.localeCompare(b.listing_id);
     });
 
-    $$("#ex-table th[data-sort]").forEach((th) => {
-      if (th.dataset.sort === k) th.setAttribute("aria-sort", ex.sortDir === "asc" ? "ascending" : "descending");
-      else th.removeAttribute("aria-sort");
-    });
+    updateSortButtons($("#ex-table"), "data-sort", k, ex.sortDir);
 
     if (resetPage) ex.page = 0;
     const valid = ex.results.filter((r) => r.valid);
@@ -787,8 +843,8 @@
   }
 
   function renderExplorerPage() {
-    const start = ex.page * PAGE_SIZE;
-    const page = ex.results.slice(start, start + PAGE_SIZE);
+    const start = ex.page * pageSize();
+    const page = ex.results.slice(start, start + pageSize());
     const cell = (label, v, text) => (v == null ? `<td class="na" data-label="${label}">—</td>` : `<td data-label="${label}">${text}</td>`);
     $("#ex-table tbody").innerHTML = page.map((r) => `
       <tr>
@@ -805,12 +861,12 @@
         ${cell("Miles", r.miles_to_campus, r.miles_to_campus.toFixed(1))}
         ${cell("Days on market", r.dom, fmtInt(r.dom))}
       </tr>`).join("");
-    const pages = Math.max(1, Math.ceil(ex.results.length / PAGE_SIZE));
+    const pages = Math.max(1, Math.ceil(ex.results.length / pageSize()));
     $("#ex-page").textContent = ex.results.length
       ? `${fmtInt(start + 1)}–${fmtInt(start + page.length)} of ${fmtInt(ex.results.length)}`
       : "";
     $("#ex-prev").disabled = ex.page === 0;
-    $("#ex-next").disabled = start + PAGE_SIZE >= ex.results.length;
+    $("#ex-next").disabled = start + pageSize() >= ex.results.length;
   }
 
   function downloadResults() {

@@ -239,10 +239,15 @@
     afterDatasetsDraw(chart) {
       const m = chart.data.datasets[0] && chart.data.datasets[0].medianLine;
       if (!m || !chart.data.labels.length) return;
-      const x = chart.scales.x, area = chart.chartArea, ctx = chart.ctx;
-      const i = Math.floor(m.value / m.step), frac = m.value / m.step - i;
-      const left = x.getPixelForValue(i) - x.width / chart.data.labels.length / 2;
-      const px = left + (frac + 0) * (x.width / chart.data.labels.length);
+      const area = chart.chartArea, ctx = chart.ctx;
+      // Position from the drawn bar itself: bins are [i·step, (i+1)·step), and the bar for bin i spans
+      // exactly its drawn width, so the line sits at the same fraction of that bar as the median of the bin.
+      const bars = chart.getDatasetMeta(0).data;
+      const i = Math.min(bars.length - 1, Math.floor(m.value / m.step));
+      const frac = m.value / m.step - i;
+      const bar = bars[i];
+      const px = bar.x - bar.width / 2 + frac * bar.width;
+      chart.$medianPx = px; // exposed for the automated check
       ctx.save();
       ctx.strokeStyle = api.C.strong; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(px, area.top + 14); ctx.lineTo(px, area.bottom); ctx.stroke();

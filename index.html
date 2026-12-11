@@ -38,7 +38,6 @@
         <a href="#compare">Compare</a>
         <a href="#benchmarks">Q1–Q6</a>
         <a href="#explore">Q7–Q10</a>
-        <a href="#universities">Universities</a>
         <a href="#spotlight">Champaign–Urbana</a>
         <a href="#explorer">Property Explorer</a>
         <a href="#methodology">Methodology</a>
@@ -62,6 +61,33 @@
         university campuses, from <span data-stat="hero-from">…</span> to <span data-stat="hero-to">…</span>,
         with a closer look at Champaign–Urbana, home of the University of Illinois.
       </p>
+      <nav class="hero-index" aria-label="Jump to a question or tool">
+        <div class="hero-index-group">
+          <span class="hero-index-label">Key questions</span>
+          <ul class="q-jump">
+            <li><a href="#q1" title="Highest median sale price by city">Q1</a></li>
+            <li><a href="#q2" title="Mean furthest above median">Q2</a></li>
+            <li><a href="#q3" title="Rank changes with the price range">Q3</a></li>
+            <li><a href="#q4" title="Change in median price, 2024 to 2025">Q4</a></li>
+            <li><a href="#q5" title="Median days on market">Q5</a></li>
+            <li><a href="#q6" title="Property tax burden">Q6</a></li>
+            <li><a href="#q7" title="Lowest median for a bedroom count">Q7</a></li>
+            <li><a href="#q8" title="Fastest-selling city in a price range">Q8</a></li>
+            <li><a href="#q9" title="Busiest month for a city and year">Q9</a></li>
+            <li><a href="#q10" title="Distance to campus within a budget">Q10</a></li>
+          </ul>
+        </div>
+        <div class="hero-index-group">
+          <span class="hero-index-label">Explore</span>
+          <ul class="tool-jump">
+            <li><a href="#filters">Filters &amp; map</a></li>
+            <li><a href="#compare">Compare two markets</a></li>
+            <li><a href="#scorecard">Campus scorecard</a></li>
+            <li><a href="#explorer">Property Explorer</a></li>
+            <li><a href="#methodology">Methodology</a></li>
+          </ul>
+        </div>
+      </nav>
     </div>
   </section>
 
@@ -193,6 +219,11 @@
           <div class="map-frame">
             <svg id="map-svg" viewBox="0 0 975 610" role="group" aria-label="Map of campus areas and cities. Each marker is a button that filters the page." preserveAspectRatio="xMidYMid meet"></svg>
           </div>
+          <details class="map-list" id="map-list-wrap">
+            <summary>Choose a campus area or city from a list</summary>
+            <p class="map-list-note">The same choices as the map markers. Counts are sales from $10,000 to $5,000,000 matching the other filters.</p>
+            <div id="map-list"></div>
+          </details>
           <p class="map-credit">State outlines: U.S. Census Bureau cartographic boundaries (via us-atlas), Albers USA projection.</p>
         </article>
 
@@ -238,15 +269,18 @@
           </div>
           <div class="ex-filter-note" id="cmp-filters"></div>
           <div class="cmp-msg" id="cmp-msg" role="status" hidden></div>
-          <div class="cmp-table" role="table" aria-label="Comparison of the two selected markets">
-            <div class="cmp-row cmp-head" role="row">
-              <div class="cmp-metric" role="columnheader">Measure</div>
-              <div class="cmp-cell cmp-a" role="columnheader"><span class="cmp-key key-a"></span><span id="cmp-head-a"></span></div>
-              <div class="cmp-cell cmp-b" role="columnheader"><span class="cmp-key key-b"></span><span id="cmp-head-b"></span></div>
-              <div class="cmp-diff" role="columnheader">Difference</div>
-            </div>
-            <div id="cmp-rows" role="rowgroup"></div>
-          </div>
+          <table class="cmp-table" id="cmp-table" role="table">
+            <caption class="sr-only" id="cmp-caption">Comparison of two markets</caption>
+            <thead role="rowgroup">
+              <tr class="cmp-row cmp-head" role="row">
+                <th scope="col" class="cmp-metric" role="columnheader">Measure</th>
+                <th scope="col" class="cmp-cell cmp-a" role="columnheader"><span class="cmp-key key-a" aria-hidden="true"></span><span id="cmp-head-a"></span></th>
+                <th scope="col" class="cmp-cell cmp-b" role="columnheader"><span class="cmp-key key-b" aria-hidden="true"></span><span id="cmp-head-b"></span></th>
+                <th scope="col" class="cmp-diff" role="columnheader">Difference (B compared with A)</th>
+              </tr>
+            </thead>
+            <tbody id="cmp-rows" role="rowgroup"></tbody>
+          </table>
         </article>
       </div>
     </section>
@@ -257,7 +291,7 @@
         <div class="section-head">
           <div>
             <p class="eyebrow">03 · Market benchmarks</p>
-            <h2>Six benchmarks across all 18 cities and 11 campus areas</h2>
+            <h2>Q1–Q6: six benchmarks across 18 cities and 11 campus areas</h2>
             <p class="section-sub">Each benchmark uses the complete dataset under the rules stated with it. These figures are
               fixed: they do not change with the filters elsewhere on the page. Leading cities and campus areas are
               highlighted in each chart.</p>
@@ -265,6 +299,51 @@
           <p class="bench-fixed" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Full dataset · unaffected by filters</p>
         </div>
         <div id="bench-list" class="bench-list"></div>
+
+        <!-- Campus area scorecard (consolidates the former University Comparison section) -->
+        <article class="card scorecard-card" id="scorecard" aria-labelledby="scorecard-title">
+          <div class="card-head card-head-row">
+            <div>
+              <p class="q-scope">Reference · full dataset · sales $10K–$5M</p>
+              <h3 class="q-title" id="scorecard-title">Campus area scorecard</h3>
+              <p class="card-sub">All 11 campus areas on the measures behind Q4–Q6 and more. The University of Illinois is
+                highlighted in <span class="swatch swatch-orange"></span> orange. Choose a measure for the chart; sort the table by any column.</p>
+            </div>
+            <div class="segmented segmented-sm" role="group" aria-label="Measure shown in the scorecard chart" id="uni-metric">
+              <button type="button" aria-pressed="true" aria-selected="true" data-metric="medianPrice">Median price</button>
+              <button type="button" aria-pressed="false" aria-selected="false" data-metric="medianPpsf">$ / sq ft</button>
+              <button type="button" aria-pressed="false" aria-selected="false" data-metric="medianDom">Days on market</button>
+              <button type="button" aria-pressed="false" aria-selected="false" data-metric="medianSqft">Home size</button>
+              <button type="button" aria-pressed="false" aria-selected="false" data-metric="sales">Sales</button>
+            </div>
+          </div>
+          <div class="scorecard-chart">
+            <p class="q-chart-title" id="uni-chart-title">Median sale price by campus area</p>
+            <p class="q-chart-sub" id="uni-chart-sub">Ranked from highest to lowest.</p>
+            <div class="chart-box q-box-11"><canvas id="chart-uni" role="img" aria-label="Scorecard chart: the selected measure for each campus area"></canvas></div>
+          </div>
+          <label class="field uni-sort-phone"><span>Sort campus areas by</span><select id="uni-sort"></select></label>
+          <div class="table-scroll scorecard-table">
+            <table class="data-table" id="uni-table">
+              <caption class="sr-only">Campus area scorecard. Column headings are buttons that sort the table.</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-key="name" class="text">Campus area</th>
+                  <th scope="col" data-key="sales">Sales</th>
+                  <th scope="col" data-key="medianPrice">Median price</th>
+                  <th scope="col" data-key="pctChange">Price change 2024–25</th>
+                  <th scope="col" data-key="medianPpsf">Median $/sq ft</th>
+                  <th scope="col" data-key="medianSqft">Median sq ft</th>
+                  <th scope="col" data-key="medianDom">Median days on market</th>
+                  <th scope="col" data-key="domCoverage">Days-on-market coverage</th>
+                  <th scope="col" data-key="taxPct">Tax burden</th>
+                  <th scope="col" data-key="medianMiles">Median miles to campus</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -274,7 +353,7 @@
         <div class="section-head">
           <div>
             <p class="eyebrow">04 · Explore the market</p>
-            <h2>Four questions answered for any setting</h2>
+            <h2>Q7–Q10: four questions answered for any setting</h2>
             <p class="section-sub">Each question has its own settings, and its answer, chart and table recalculate as they change.
               These settings are independent of the page filters and are saved in the page's shareable link.</p>
           </div>
@@ -397,72 +476,12 @@
       </div>
     </section>
 
-    <!-- 5. UNIVERSITY COMPARISON -->
-    <section id="universities" class="section">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">05 · University market comparison</p>
-            <h2>Eleven campus markets, side by side</h2>
-            <p class="section-sub">Each sale is assigned to its nearest campus by coordinates. The University of Illinois Urbana-Champaign is highlighted in <span class="swatch swatch-orange"></span> orange.</p>
-          </div>
-          <div class="segmented" role="tablist" aria-label="Metric for university chart" id="uni-metric">
-            <button role="tab" aria-selected="true" data-metric="medianPrice">Median price</button>
-            <button role="tab" aria-selected="false" data-metric="medianPpsf">$ / sq ft</button>
-            <button role="tab" aria-selected="false" data-metric="medianDom">Days on market</button>
-            <button role="tab" aria-selected="false" data-metric="medianSqft">Home size</button>
-          </div>
-        </div>
-
-        <div class="grid-2 grid-wide-left">
-          <article class="card">
-            <div class="card-head">
-              <h3 id="uni-chart-title">Median sale price by campus area</h3>
-              <p class="card-sub" id="uni-chart-sub">Ranked from highest to lowest, with sales counts shown on hover.</p>
-            </div>
-            <div class="chart-box chart-tall"><canvas id="chart-uni" aria-label="University comparison chart"></canvas></div>
-          </article>
-          <article class="card">
-            <div class="card-head">
-              <h3>Sales volume</h3>
-              <p class="card-sub">Number of sales within the analysis price range, by campus area.</p>
-            </div>
-            <div class="chart-box chart-tall"><canvas id="chart-uni-volume" aria-label="Sales volume by university"></canvas></div>
-          </article>
-        </div>
-
-        <article class="card">
-          <div class="card-head">
-            <h3>Campus area scorecard</h3>
-            <p class="card-sub">Key indicators for each campus area. Columns are sortable.</p>
-          </div>
-          <div class="table-scroll">
-            <table class="data-table" id="uni-table">
-              <thead>
-                <tr>
-                  <th data-key="name" class="text">University</th>
-                  <th data-key="sales">Sales</th>
-                  <th data-key="medianPrice">Median price</th>
-                  <th data-key="medianPpsf">Median $/sq ft</th>
-                  <th data-key="medianSqft">Median sq ft</th>
-                  <th data-key="medianDom">Median days on market</th>
-                  <th data-key="domCoverage">Days-on-market coverage</th>
-                  <th data-key="medianMiles">Median miles to campus</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </article>
-      </div>
-    </section>
-
     <!-- 3. CHAMPAIGN-URBANA SPOTLIGHT -->
-    <section id="spotlight" class="section section-alt">
+    <section id="spotlight" class="section">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="eyebrow">06 · Champaign–Urbana spotlight</p>
+            <p class="eyebrow">05 · Champaign–Urbana spotlight</p>
             <h2>Champaign, Urbana and Savoy</h2>
             <p class="section-sub" id="cu-summary">…</p>
           </div>
@@ -505,11 +524,11 @@
     </section>
 
     <!-- 4. PROPERTY EXPLORER -->
-    <section id="explorer" class="section">
+    <section id="explorer" class="section section-alt">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="eyebrow">07 · Property explorer</p>
+            <p class="eyebrow">06 · Property explorer</p>
             <h2>Individual home sales</h2>
             <p class="section-sub">Each record is a completed sale, presented as reported in the source data. A dash (—) indicates a value that was not reported. Results follow the filters in the market overview.</p>
           </div>
@@ -553,18 +572,18 @@
             <table class="data-table explorer-table" id="ex-table">
               <thead>
                 <tr>
-                  <th data-sort="address_street" class="text">Address</th>
-                  <th data-sort="city" class="text">City</th>
-                  <th data-sort="university" class="text">University</th>
-                  <th data-sort="sale_date">Sale date</th>
-                  <th data-sort="sale_price">Sale price</th>
-                  <th data-sort="beds">Beds</th>
-                  <th data-sort="baths">Baths</th>
-                  <th data-sort="living_area_sqft">Sq ft</th>
-                  <th data-sort="ppsf">$/sq ft</th>
-                  <th data-sort="year_built">Built</th>
-                  <th data-sort="miles_to_campus">Miles</th>
-                  <th data-sort="dom">Days on market</th>
+                  <th scope="col" data-sort="address_street" class="text">Address</th>
+                  <th scope="col" data-sort="city" class="text">City</th>
+                  <th scope="col" data-sort="university" class="text">University</th>
+                  <th scope="col" data-sort="sale_date">Sale date</th>
+                  <th scope="col" data-sort="sale_price">Sale price</th>
+                  <th scope="col" data-sort="beds">Beds</th>
+                  <th scope="col" data-sort="baths">Baths</th>
+                  <th scope="col" data-sort="living_area_sqft">Sq ft</th>
+                  <th scope="col" data-sort="ppsf">$/sq ft</th>
+                  <th scope="col" data-sort="year_built">Built</th>
+                  <th scope="col" data-sort="miles_to_campus">Miles</th>
+                  <th scope="col" data-sort="dom">Days on market</th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -581,9 +600,9 @@
     </section>
 
     <!-- 5. METHODOLOGY -->
-    <section id="methodology" class="section section-alt">
+    <section id="methodology" class="section">
       <div class="wrap narrow">
-        <p class="eyebrow">08 · Methodology</p>
+        <p class="eyebrow">07 · Methodology</p>
         <h2>About the data and methods</h2>
         <p>The figures in this report are drawn from the College-town Home Sales dataset, version 1.0, which records
           <span data-stat="m-total">…</span> completed home sales near 11 university campuses between
