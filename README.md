@@ -66,6 +66,7 @@ The median sale price for all 11 universities also matches the SQL output exactl
 
 - `scripts/verify_part2.py` recomputes every answer with pandas on the original CSV and with SQL on the SQLite copy, and compares the results with the site's calculation code (`js/calc.js`). That covers Q1–Q10 plus 31 visitor-input cases for Q7–Q10.
 - `scripts/check_filters.py` checks the shared page filters in a browser. It compares 18 filter settings and combinations with pandas, checks that the slider and the number boxes stay in sync, that "Unknown" home features stay separate from "No", and that conflicting ranges are handled, and confirms that a copied link reproduces the same view in a fresh browser session.
+- `scripts/check_interactive.py` checks Q7–Q10 in a browser. It covers 33 sets of inputs, including boundaries such as a one-dollar price range, ranges outside the analysis limits, a 34-bedroom sale, years with no data, and ties of two to four winners. Every table value and every named winner is compared with pandas. It also confirms that invalid inputs give an explanation instead of statistics, that the page filters don't affect these answers, and that shared links restore all eight settings.
 - `scripts/check_map_compare.py` checks the map and the comparison in a browser. It compares the marker counts and every comparison value with pandas, and tests map selection by mouse, keyboard, filter menu and shared link.
 - `scripts/check_benchmarks_display.py` opens the site in a browser and compares all 279 values shown in the Q1–Q6 value tables, and the leaders named in each written answer, with an independent pandas calculation. It also confirms that Q1–Q6 don't change when every filter on the page and the theme are changed, and that the tables fit on a 390 px phone screen without sideways scrolling.
 
@@ -95,6 +96,7 @@ Both checks pass. Each was also shown to fail when a deliberate error was plante
 | `index.html` | The site |
 | `css/styles.css`, `js/app.js` | Styles, and all data processing and interaction |
 | `vendor/` | Chart.js and Papa Parse, with licenses |
+| `js/interactive.js` | Graded questions Q7–Q10: their own inputs, written answers, charts and tables, recalculated on every change |
 | `js/filters.js`, `js/map.js`, `js/compare.js` | Shared page filters and shareable links; the map filter; the side-by-side comparison |
 | `vendor/us-states-albers-10m.json` | U.S. state outlines for the map (Census Bureau cartographic boundaries via the public-domain `us-atlas` package), drawn with d3-geo and topojson-client |
 | `fonts/` | Inter and Source Serif 4 (free, open-source SIL OFL fonts from Google Fonts), served locally, with licenses |

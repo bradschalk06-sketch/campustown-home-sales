@@ -36,7 +36,8 @@
       <nav id="site-nav" class="nav" aria-label="Sections">
         <a href="#overview">Overview</a>
         <a href="#compare">Compare</a>
-        <a href="#benchmarks">Benchmarks</a>
+        <a href="#benchmarks">Q1–Q6</a>
+        <a href="#explore">Q7–Q10</a>
         <a href="#universities">Universities</a>
         <a href="#spotlight">Champaign–Urbana</a>
         <a href="#explorer">Property Explorer</a>
@@ -267,12 +268,141 @@
       </div>
     </section>
 
-    <!-- 3. UNIVERSITY COMPARISON -->
-    <section id="universities" class="section section-alt">
+    <!-- 4. EXPLORE THE MARKET (graded questions Q7–Q10; each uses its own inputs, not the page filters) -->
+    <section id="explore" class="section section-alt">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="eyebrow">04 · University market comparison</p>
+            <p class="eyebrow">04 · Explore the market</p>
+            <h2>Four questions answered for any setting</h2>
+            <p class="section-sub">Each question has its own settings, and its answer, chart and table recalculate as they change.
+              These settings are independent of the page filters and are saved in the page's shareable link.</p>
+          </div>
+          <p class="bench-fixed" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Own settings · independent of filters</p>
+        </div>
+        <div class="bench-list">
+          <article class="card q-card q-interactive" id="q7" aria-labelledby="q7-title">
+            <div class="q-layout">
+              <div class="q-text">
+                <div class="q-meta"><span class="q-badge">Q7</span><span class="q-scope">Sales $10K–$5M · adjustable</span></div>
+                <h3 class="q-title" id="q7-title">Lowest median price for a given bedroom count</h3>
+                <p class="q-question">For an exact number of bedrooms, which city has the lowest median sale price? Every city's median and number of sales are shown.</p>
+                <div class="q-inputs" role="group" aria-label="Q7 settings">
+                  <label class="field"><span>Bedrooms (exact)</span><input type="number" id="q7-beds" inputmode="numeric" min="0" step="1"><small class="q-hint" id="q7-beds-hint">Any whole number, e.g. 2 or 6</small></label>
+                </div>
+                <p class="q-error" id="q7-error" role="alert" hidden></p>
+                <p class="q-scope-note" id="q7-scope" aria-live="polite"></p>
+                <div class="q-answer" id="q7-answer" aria-live="polite"></div>
+              </div>
+              <figure class="q-figure">
+                <figcaption class="q-figcaption">
+                  <span class="q-chart-title">Median sale price by city</span>
+                  <span class="q-chart-sub">All 18 cities, lowest median first, for the chosen bedroom count</span>
+                </figcaption>
+                <div class="q-key"><span class="q-key-item"><span class="q-key-swatch sw-a"></span>Lowest median</span><span class="q-key-item"><span class="q-key-swatch sw-base"></span>Other</span></div>
+                <div class="chart-box q-box-18" id="q7-chart-wrap"><canvas id="q7-chart" role="img" aria-label="Median sale price by city"></canvas></div>
+              </figure>
+            </div>
+            <details class="q-details">
+              <summary>All 18 cities: median sale price and number of sales</summary>
+              <div class="q-table-wrap"><table class="data-table q-table" id="q7-table"></table></div>
+            </details>
+          </article>
+          <article class="card q-card q-interactive" id="q8" aria-labelledby="q8-title">
+            <div class="q-layout">
+              <div class="q-text">
+                <div class="q-meta"><span class="q-badge">Q8</span><span class="q-scope">Sales $10K–$5M with both dates · adjustable</span></div>
+                <h3 class="q-title" id="q8-title">Fastest-selling city in a price range</h3>
+                <p class="q-question">For sales within a price range (inclusive), which city has the shortest median days on market? Only sales with both a list and a contract date count.</p>
+                <div class="q-inputs" role="group" aria-label="Q8 settings">
+                  <label class="field"><span>Minimum price ($)</span><input type="number" id="q8-min" inputmode="numeric" min="0" step="10000"></label>
+                  <label class="field"><span>Maximum price ($)</span><input type="number" id="q8-max" inputmode="numeric" min="0" step="10000"></label>
+                </div>
+                <p class="q-error" id="q8-error" role="alert" hidden></p>
+                <p class="q-scope-note" id="q8-scope" aria-live="polite"></p>
+                <div class="q-answer" id="q8-answer" aria-live="polite"></div>
+              </div>
+              <figure class="q-figure">
+                <figcaption class="q-figcaption">
+                  <span class="q-chart-title">Median days on market by city</span>
+                  <span class="q-chart-sub">All 18 cities, shortest first, for the chosen price range</span>
+                </figcaption>
+                <div class="q-key"><span class="q-key-item"><span class="q-key-swatch sw-a"></span>Shortest median</span><span class="q-key-item"><span class="q-key-swatch sw-base"></span>Other</span></div>
+                <div class="chart-box q-box-18" id="q8-chart-wrap"><canvas id="q8-chart" role="img" aria-label="Median days on market by city"></canvas></div>
+              </figure>
+            </div>
+            <details class="q-details">
+              <summary>All 18 cities: median days on market and sales used</summary>
+              <div class="q-table-wrap"><table class="data-table q-table" id="q8-table"></table></div>
+            </details>
+          </article>
+          <article class="card q-card q-interactive" id="q9" aria-labelledby="q9-title">
+            <div class="q-layout">
+              <div class="q-text">
+                <div class="q-meta"><span class="q-badge">Q9</span><span class="q-scope">All dated sales, no price range · adjustable</span></div>
+                <h3 class="q-title" id="q9-title">Busiest month for a city in a given year</h3>
+                <p class="q-question">For a city and a year, how many sales closed in each month, January through December, and which month had the most?</p>
+                <div class="q-inputs" role="group" aria-label="Q9 settings">
+                  <label class="field"><span>City</span><select id="q9-city"></select></label>
+                  <label class="field"><span>Year</span><input type="number" id="q9-year" inputmode="numeric" min="1900" max="2100" step="1"><small class="q-hint" id="q9-year-hint"></small></label>
+                </div>
+                <p class="q-error" id="q9-error" role="alert" hidden></p>
+                <p class="q-scope-note" id="q9-scope" aria-live="polite"></p>
+                <div class="q-answer" id="q9-answer" aria-live="polite"></div>
+              </div>
+              <figure class="q-figure">
+                <figcaption class="q-figcaption">
+                  <span class="q-chart-title">Sales by month</span>
+                  <span class="q-chart-sub">January–December; months with no sales show zero</span>
+                </figcaption>
+                <div class="q-key"><span class="q-key-item"><span class="q-key-swatch sw-a"></span>Most sales</span><span class="q-key-item"><span class="q-key-swatch sw-base"></span>Other</span></div>
+                <div class="chart-box q-box-col" id="q9-chart-wrap"><canvas id="q9-chart" role="img" aria-label="Sales by month"></canvas></div>
+              </figure>
+            </div>
+            <details class="q-details">
+              <summary>All 12 months: number of sales</summary>
+              <div class="q-table-wrap"><table class="data-table q-table" id="q9-table"></table></div>
+            </details>
+          </article>
+          <article class="card q-card q-interactive" id="q10" aria-labelledby="q10-title">
+            <div class="q-layout">
+              <div class="q-text">
+                <div class="q-meta"><span class="q-badge">Q10</span><span class="q-scope">Sales $10K–$5M · adjustable</span></div>
+                <h3 class="q-title" id="q10-title">Distance to campus within a budget</h3>
+                <p class="q-question">Within a campus area, for sales at or below a maximum budget with at least a minimum number of bedrooms, what is the median distance to campus, and how many sales qualify?</p>
+                <div class="q-inputs" role="group" aria-label="Q10 settings">
+                  <label class="field"><span>Campus area</span><select id="q10-campus"></select></label>
+                  <label class="field"><span>Maximum budget ($)</span><input type="number" id="q10-budget" inputmode="numeric" min="0" step="10000"></label>
+                  <label class="field"><span>Minimum bedrooms</span><input type="number" id="q10-beds" inputmode="numeric" min="0" step="1"></label>
+                </div>
+                <p class="q-error" id="q10-error" role="alert" hidden></p>
+                <p class="q-scope-note" id="q10-scope" aria-live="polite"></p>
+                <div class="q-answer" id="q10-answer" aria-live="polite"></div>
+              </div>
+              <figure class="q-figure">
+                <figcaption class="q-figcaption">
+                  <span class="q-chart-title">Distance to campus of qualifying sales</span>
+                  <span class="q-chart-sub">Number of sales in each distance band; the dashed line marks the median</span>
+                </figcaption>
+                <div class="q-key"><span class="q-key-item"><span class="q-key-swatch sw-a"></span>Band containing the median</span><span class="q-key-item"><span class="q-key-swatch sw-base"></span>Other bands</span></div>
+                <div class="chart-box q-box-col" id="q10-chart-wrap"><canvas id="q10-chart" role="img" aria-label="Distance to campus of qualifying sales"></canvas></div>
+              </figure>
+            </div>
+            <details class="q-details">
+              <summary>Qualifying sales by distance band</summary>
+              <div class="q-table-wrap"><table class="data-table q-table" id="q10-table"></table></div>
+            </details>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. UNIVERSITY COMPARISON -->
+    <section id="universities" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">05 · University market comparison</p>
             <h2>Eleven campus markets, side by side</h2>
             <p class="section-sub">Each sale is assigned to its nearest campus by coordinates. The University of Illinois Urbana-Champaign is highlighted in <span class="swatch swatch-orange"></span> orange.</p>
           </div>
@@ -328,11 +458,11 @@
     </section>
 
     <!-- 3. CHAMPAIGN-URBANA SPOTLIGHT -->
-    <section id="spotlight" class="section">
+    <section id="spotlight" class="section section-alt">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="eyebrow">05 · Champaign–Urbana spotlight</p>
+            <p class="eyebrow">06 · Champaign–Urbana spotlight</p>
             <h2>Champaign, Urbana and Savoy</h2>
             <p class="section-sub" id="cu-summary">…</p>
           </div>
@@ -375,11 +505,11 @@
     </section>
 
     <!-- 4. PROPERTY EXPLORER -->
-    <section id="explorer" class="section section-alt">
+    <section id="explorer" class="section">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="eyebrow">06 · Property explorer</p>
+            <p class="eyebrow">07 · Property explorer</p>
             <h2>Individual home sales</h2>
             <p class="section-sub">Each record is a completed sale, presented as reported in the source data. A dash (—) indicates a value that was not reported. Results follow the filters in the market overview.</p>
           </div>
@@ -451,9 +581,9 @@
     </section>
 
     <!-- 5. METHODOLOGY -->
-    <section id="methodology" class="section">
+    <section id="methodology" class="section section-alt">
       <div class="wrap narrow">
-        <p class="eyebrow">07 · Methodology</p>
+        <p class="eyebrow">08 · Methodology</p>
         <h2>About the data and methods</h2>
         <p>The figures in this report are drawn from the College-town Home Sales dataset, version 1.0, which records
           <span data-stat="m-total">…</span> completed home sales near 11 university campuses between
@@ -536,6 +666,7 @@
   <script src="vendor/topojson-client.min.js"></script>
   <script src="js/map.js"></script>
   <script src="js/compare.js"></script>
+  <script src="js/interactive.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

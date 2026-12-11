@@ -545,5 +545,6 @@
     renderQ1(rows); renderQ2(rows); renderQ3(rows); renderQ4(rows); renderQ5(rows); renderQ6(rows);
   }
 
-  window.Benchmarks = { init };
+  // valueLabels is shared with the interactive questions (js/interactive.js)
+  window.Benchmarks = { init, valueLabels, setApi: (a) => { api = api || a; } };
 })();
