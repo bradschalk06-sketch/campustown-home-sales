@@ -255,8 +255,43 @@
     else Filters.set({ area: { type: "c", value: it.name } });
   }
 
+  /** Text alternative to the markers: every campus area with its cities, as buttons. */
+  function renderList() {
+    const box = $("map-list");
+    const focused = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+    const { byArea, byCity } = counts();
+    const st = Filters.get();
+    const selCity = st.area && st.area.type === "c" ? st.area.value : null;
+    const selArea = st.area && st.area.type === "u" ? st.area.value : null;
+    const esc = api.escapeHtml;
+    const btn = (kind, name, n, pressed, extra) =>
+      `<button type="button" class="map-list-btn${pressed ? " is-selected" : ""}" data-key="${kind}:${esc(name)}" aria-pressed="${pressed}"
+        aria-label="${kind === "u" ? "Campus area" : "City"}: ${esc(name)}, ${n.toLocaleString("en-US")} matching sales${pressed ? ", selected" : ""}">
+        <span class="map-list-name">${esc(name)}</span><span class="map-list-n">${n.toLocaleString("en-US")}</span></button>${extra || ""}`;
+    const sortName = (n) => n.replace(/^The /, "");
+    const groups = [...areas].sort((a, b) => sortName(a.name).localeCompare(sortName(b.name))).map((a) => {
+      const local = cities.filter((c) => c.university === a.name).sort((x, y) => x.name.localeCompare(y.name));
+      const sub = `<ul class="map-list-cities">${local.map((c) => `<li>${btn("c", c.name, byCity.get(c.name) || 0, selCity === c.name)}</li>`).join("")}</ul>`;
+      return `<li>${btn("u", a.name, byArea.get(a.name) || 0, selArea === a.name, sub)}</li>`;
+    }).join("");
+    box.innerHTML = `<ul class="map-list-areas">${groups}</ul>
+      <button type="button" class="btn btn-ghost map-list-clear" data-key="all" ${st.area ? "" : "disabled"}>Show all campus areas</button>`;
+    if (focused) { const again = box.querySelector(`[data-key="${CSS.escape(focused)}"]`); if (again) again.focus(); }
+  }
+
+  function listClick(e) {
+    const b = e.target.closest("button[data-key]");
+    if (!b) return;
+    const key = b.dataset.key;
+    if (key === "all") return Filters.set({ area: null });
+    const kind = key.slice(0, 1), name = key.slice(2);
+    if (kind === "u") Filters.set({ area: { type: "u", value: name } });
+    else select({ kind: "c", name, university: (cities.find((c) => c.name === name) || {}).university });
+  }
+
   /** Keep the map in step with the filter state (menu, chips, reset or a shared link). */
   function sync() {
+    renderList();
     const st = Filters.get();
     const want = !st.area ? null : st.area.type === "u" ? st.area.value : (cities.find((c) => c.name === st.area.value) || {}).university || null;
     if (want !== zoomedArea) zoomTo(want);
@@ -278,6 +313,7 @@
       $("map-status").textContent = "The map outlines could not be loaded; campus markers are shown without state borders.";
     }
     $("map-back").addEventListener("click", () => Filters.set({ area: null }));
+    $("map-list").addEventListener("click", listClick);
     Filters.subscribe(sync);
     if ("ResizeObserver" in window) new ResizeObserver(() => render()).observe(svg);
     const st = Filters.get();
@@ -285,6 +321,7 @@
     zoomedArea = start || null;
     view = targetView(zoomedArea);
     render();
+    renderList();
   }
 
   window.MapFilter = { init };

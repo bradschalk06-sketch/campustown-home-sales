@@ -75,24 +75,26 @@
 
     $("cmp-head-a").textContent = st.a;
     $("cmp-head-b").textContent = st.b;
+    $("cmp-caption").textContent = `Comparison of ${st.a} (A) and ${st.b} (B) on six measures, with the difference of B from A.`;
+    // A real table: one row per measure with a row header, and explicit roles so the phone card layout
+    // keeps its meaning for screen readers. data-market repeats the column heading on phones.
     $("cmp-rows").innerHTML = METRICS.map((m) => {
       const a = A[m.key], b = B[m.key];
-      const has = (v) => v != null;
       const max = Math.max(a || 0, b || 0) || 1;
-      const bar = (v, cls) => `<span class="cmp-bar ${cls}" style="width:${v == null ? 0 : Math.max(2, (v / max) * 100)}%"></span>`;
-      const cell = (v, d, cls) => `
-        <div class="cmp-cell ${cls}">
-          <span class="cmp-value">${has(v) ? m.fmt(v) : "—"}</span>
-          <span class="cmp-track">${bar(v, cls === "cmp-a" ? "bar-a" : "bar-b")}</span>
+      const bar = (v, cls) => `<span class="cmp-track" aria-hidden="true"><span class="cmp-bar ${cls}" style="width:${v == null ? 0 : Math.max(2, (v / max) * 100)}%"></span></span>`;
+      const cell = (v, d, cls, name) => `
+        <td class="cmp-cell ${cls}" role="cell" data-market="${cls === "cmp-a" ? "A" : "B"}: ${esc(name)}">
+          <span class="cmp-value">${v != null ? m.fmt(v) : "—"}</span>
+          ${bar(v, cls === "cmp-a" ? "bar-a" : "bar-b")}
           ${m.note && d.sales ? `<span class="cmp-note">${m.note(d)}</span>` : ""}
-        </div>`;
+        </td>`;
       return `
-        <div class="cmp-row" role="row">
-          <div class="cmp-metric" role="rowheader">${m.label}</div>
-          ${cell(a, A, "cmp-a")}
-          ${cell(b, B, "cmp-b")}
-          <div class="cmp-diff" role="cell">${same ? "" : diffText(m, a, b)}</div>
-        </div>`;
+        <tr class="cmp-row" role="row">
+          <th scope="row" class="cmp-metric" role="rowheader">${m.label}</th>
+          ${cell(a, A, "cmp-a", st.a)}
+          ${cell(b, B, "cmp-b", st.b)}
+          <td class="cmp-diff" role="cell">${same ? "—" : diffText(m, a, b) || "—"}</td>
+        </tr>`;
     }).join("");
   }
 

@@ -214,3 +214,39 @@ Checked or changed: I reviewed the completed dashboard, merged Pull Request #1 i
   - The first test run timed out waiting for a value table hidden inside a collapsed section. The test now waits for the table to exist instead.
   - A planned "letters in the year box" test was impossible, because number boxes accept no letters. It was replaced with an empty year and a two-digit year.
   - The question labels first read "your input." They were changed to "adjustable" to keep the site's third-person voice.
+
+## 2026-12-11: Design round 2, layout, navigation and accessibility (PR G)
+
+- **Asked:** "PR F is approved. Proceed with PR G, the second design and layout round, after the merge." The priorities were:
+  1. consolidate the University Comparison with Q4–Q6, keeping its interactive chart and sortable scorecard and reducing page length
+  2. a phone scorecard without sideways scrolling
+  3. clear sort-direction indicators and accessible labels
+  4. an accessible campus and city list as an alternative to the map
+  5. an accessibility review of the comparison table, including column and row identification
+  6. better navigation to Q1–Q10 and the tools
+  7. checking that the Q10 median line is accurate at different chart sizes
+- **Agent produced:**
+  - **Scorecard:** the separate University Comparison section is gone. A single "Campus area scorecard" card at the end of the Q1–Q6 section keeps the chart with a choice of measure (now including Sales) and the sortable table, and gains the Q4 price change and Q6 tax burden columns. The duplicate sales-volume chart was dropped, since the table and the map show those counts.
+  - **Tablets and phones:** below 960 px, each campus area becomes a card, and a "Sort campus areas by" menu stays in sync with the heading buttons.
+  - **Sortable headings:** in the scorecard and the Property Explorer, every sortable heading is now a button. It shows ↕, ▲ or ▼, its spoken label says the current order and what selecting will do, and the active column carries `aria-sort`. The explorer's "Sort by" menu now adds any order chosen from a heading that it didn't already list.
+  - **Map location list:** "Choose a campus area or city from a list" under the map gives all 11 areas and 18 cities as buttons with counts and pressed states, and keeps keyboard focus when the list refreshes.
+  - **Comparison:** rebuilt as a real table with a caption, column headers, a row header for each measure and explicit roles. On phones the headers are hidden visually rather than removed, so screen readers still announce them. The explorer table had the same problem on phones and was fixed too.
+  - **Navigation:** a "Key questions" strip (Q1–Q10) and an "Explore" strip in the header, shorter menu labels ("Q1–Q6", "Q7–Q10"), and renumbered sections.
+  - **Q10 median line:** it is now positioned from the drawn bar instead of the chart's category spacing, which had been slightly off because the bars fill 94% of their space.
+  - **Page length:** on phones the explorer shows 10 sales per page instead of 25.
+- **Checked:**
+  - New `scripts/check_design_round2.py`, 26 checks, all passing:
+    - all 99 scorecard values against pandas, including the new Q4 and Q6 columns
+    - sort buttons by mouse, keyboard, the phone menu and a shared link
+    - map list counts and behavior
+    - the comparison table's roles at desktop and phone widths
+    - no sideways scrolling at 820, 600 and 390 px
+    - the Q10 median line within 0.5 px of its exact position at six widths
+    - every navigation link leading to a real target
+  - All earlier suites pass: 53, 25 and 56 checks, the Q1–Q6 display check, `verify_part2.py` and `verify_stats.py`. Both themes were checked at desktop, tablet and phone widths.
+  - Page height went from 17,440 to 17,430 px on desktop and from 34,249 to 31,312 px on phones.
+- **Problems caught along the way:**
+  - The first measurement showed the phone page getting longer; this led to the compact three-column scorecard cards and 10 sales per page.
+  - On tablets, the scorecard still scrolled sideways, so the card layout now starts at 960 px.
+  - The check found phone column headers missing for screen readers, and the explorer's sort menu out of step with its headings.
+  - "Graded questions" in the header was assignment language, changed to "Key questions."
