@@ -40,6 +40,7 @@
         <a href="#explore">Q7–Q10</a>
         <a href="#spotlight">Champaign–Urbana</a>
         <a href="#explorer">Property Explorer</a>
+        <a href="#insights">Insights</a>
         <a href="#methodology">Methodology</a>
       </nav>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
@@ -84,6 +85,7 @@
             <li><a href="#compare">Compare two markets</a></li>
             <li><a href="#scorecard">Campus scorecard</a></li>
             <li><a href="#explorer">Property Explorer</a></li>
+            <li><a href="#insights">Insights</a></li>
             <li><a href="#methodology">Methodology</a></li>
           </ul>
         </div>
@@ -599,10 +601,76 @@
       </div>
     </section>
 
-    <!-- 5. METHODOLOGY -->
-    <section id="methodology" class="section">
+    <!-- 7. INSIGHTS -->
+    <section id="insights" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">07 · Insights</p>
+            <h2>Insights</h2>
+            <p class="section-sub">Two reflections on the analysis: how a data-quality issue was handled and what it changed, and what it
+              was like to build this site with an AI coding agent.</p>
+          </div>
+        </div>
+
+        <article class="card insight-card" id="p1" aria-labelledby="p1-title">
+          <div class="q-meta"><span class="q-badge">P1</span><span class="q-scope">Data quality</span></div>
+          <h3 class="q-title" id="p1-title">Implausible sale prices: what the $10,000–$5,000,000 range changes</h3>
+          <div class="insight-layout">
+            <div class="insight-text" id="p1-text"></div>
+            <figure class="q-figure">
+              <figcaption class="q-figcaption">
+                <span class="q-chart-title">Mean sale price before and after the price range</span>
+                <span class="q-chart-sub">Every city with at least one sale outside $10,000–$5,000,000</span>
+              </figcaption>
+              <div class="q-key"><span class="q-key-item"><span class="q-key-swatch sw-before"></span>All rows</span><span class="q-key-item"><span class="q-key-swatch sw-base"></span>$10K–$5M</span></div>
+              <div class="chart-box" id="p1-chart-box"><canvas id="p1-chart" role="img" aria-label="Mean sale price for each affected city, using all rows and using the $10,000 to $5,000,000 range"></canvas></div>
+            </figure>
+          </div>
+          <div class="q-table-wrap insight-table">
+            <table class="data-table q-table" id="p1-table">
+              <caption class="sr-only">Before-and-after effect of the price range on sales, mean, median and rank by mean</caption>
+            </table>
+          </div>
+          <p class="q-note insight-note" id="p1-note"></p>
+        </article>
+
+        <article class="card insight-card" id="p2" aria-labelledby="p2-title">
+          <div class="q-meta"><span class="q-badge">P2</span><span class="q-scope">Working with a coding agent</span></div>
+          <h3 class="q-title" id="p2-title">Directing an AI coding agent with a foundation in web development</h3>
+          <div class="insight-layout insight-layout-text">
+            <div class="insight-text">
+              <p>Over the summer I built websites for my portfolio, and that experience shaped how I worked with Claude Code, Anthropic's AI coding agent (model: Claude Opus 5.5), on this project. Because I already understood how a site is structured, how design decisions affect readability, and how to judge whether a feature actually works, I could give the agent specific instructions, recognize problems, and make informed decisions about the site's direction.</p>
+              <p>That foundation mattered in practice. While reviewing the Q2 explanation, I asked whether removing Athens's $81.5 million sale should also mean recalculating the median, not only the mean. The agent confirmed the method was incomplete and corrected it; the published figures happened not to change, but the calculation is now right by design. I reviewed every pull request and its screenshots before merging, redirected the design over several rounds, including consolidating the university comparison, removing sideways scrolling on phones, and adding an accessible alternative to the map, and set the requirements for how filters and shareable links should behave. The agent's own browser tests also caught problems I would not have found quickly, such as shared links that lost the Property Explorer's search and sort settings.</p>
+              <p>Compared with computing everything myself in pandas or SQL in a Jupyter notebook, the agent was much faster at building interactive features, while a notebook keeps every calculation visible and easy to audit. My preferred approach combines the two: foundational technical knowledge and independent analytical verification, with the development speed of a coding agent. AI coding agents are most useful when the person directing them understands enough to evaluate the work rather than simply accept it.</p>
+            </div>
+            <div>
+              <p class="q-chart-title">How problems were caught</p>
+              <p class="q-chart-sub">Issues found during development and who or what found them</p>
+              <div class="q-table-wrap">
+                <table class="data-table q-table p2-table">
+                  <caption class="sr-only">Problems found during development, who or what found them, and the outcome</caption>
+                  <thead><tr><th scope="col" class="text">Problem</th><th scope="col" class="text">Caught by</th><th scope="col" class="text">Outcome</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row" class="text">The agent first tried to open the course's starter repository instead of mine</th><td class="text">Me, by declining the request</td><td class="text">All work moved to my own repository</td></tr>
+                    <tr><th scope="row" class="text">The Q2 explanation compared a reduced mean with the original median</th><td class="text">Me, during review</td><td class="text">Mean and median both recalculated; a check was added</td></tr>
+                    <tr><th scope="row" class="text">Shared links lost the Property Explorer's search and sort</th><td class="text">The agent's automated browser test</td><td class="text">Fixed before the pull request</td></tr>
+                    <tr><th scope="row" class="text">Q3 axis title overlapped city names; Q6 labels collided</th><td class="text">The agent's screenshot review</td><td class="text">Fixed before the pull request</td></tr>
+                    <tr><th scope="row" class="text">Phone column headings were hidden from screen readers</th><td class="text">The agent's accessibility test</td><td class="text">Fixed in design round 2</td></tr>
+                    <tr><th scope="row" class="text">Navigation overflowed on laptop-width screens</th><td class="text">The agent's width check</td><td class="text">Menu collapses below 1,200 px</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 8. METHODOLOGY -->
+    <section id="methodology" class="section section-alt">
       <div class="wrap narrow">
-        <p class="eyebrow">07 · Methodology</p>
+        <p class="eyebrow">08 · Methodology</p>
         <h2>About the data and methods</h2>
         <p>The figures in this report are drawn from the College-town Home Sales dataset, version 1.0, which records
           <span data-stat="m-total">…</span> completed home sales near 11 university campuses between
@@ -618,8 +686,9 @@
               is an analytical choice that keeps extreme recorded prices, which run from $0 to more than $80 million, from
               distorting market comparisons; it does not imply that the excluded transactions are invalid. The range
               excludes <span data-stat="m-low">…</span> sales below $10,000 and <span data-stat="m-high">…</span> above
-              $5,000,000, leaving <strong data-stat="m-valid">…</strong> sales in the analysis. Excluded sales
-              remain available in the Property Explorer.</p>
+              $5,000,000, leaving <strong data-stat="m-valid">…</strong> sales in the analysis. Three questions use every
+              row instead, as they require: Q2, the first of the two rankings in Q3, and Q9 (every sale with a sale date). Excluded
+              sales remain available in the Property Explorer. The Insights section shows what the range changes.</p>
           </article>
           <article class="method">
             <h3>Price per square foot</h3>
@@ -634,7 +703,7 @@
               rather than to the closing date. Sales missing either date are excluded rather than counted as zero, leaving
               <strong data-stat="m-dom">…</strong> sales (<span data-stat="m-dom-pct">…</span>). Homes sold without a public
               listing, often new construction, are therefore not represented, and coverage is reported alongside each
-              figure.</p>
+              figure, including Q5 and Q8.</p>
           </article>
           <article class="method">
             <h3>Identifiers and duplicates</h3>
@@ -651,8 +720,32 @@
             <h3>Campus areas</h3>
             <p>Each sale is assigned to the nearest of 11 campus landmarks based on the property's coordinates, and
               distance to campus is measured in a straight line. Champaign, Urbana and Savoy make up the University of
-              Illinois area.</p>
+              Illinois area. On the map, each campus area and city sits at the median latitude and longitude of its sales.</p>
           </article>
+        </div>
+
+        <div class="method-rules">
+          <h3>Further rules</h3>
+          <dl>
+            <dt>Missing values</dt>
+            <dd>A blank is never treated as zero. Sales without both a list and a contract date are left out of days on market;
+              sales without living area are left out of price per square foot; the six sales without a sale date are left out of
+              monthly and yearly counts. A blank garage, basement or fireplace value is shown as <em>Unknown</em>, never as
+              <em>No</em>.</dd>
+            <dt>Property tax (Q6)</dt>
+            <dd>Total annual tax divided by total sale price for each campus area, using sales with a reported tax greater than $0
+              and less than 10% of the sale price.</dd>
+            <dt>Ties and ranges</dt>
+            <dd>When values tie, every tied city, campus area or month is named. Every range is inclusive at both ends. Q7–Q10 use
+              their own settings rather than the page filters, and Q7, Q8 and Q10 keep the $10,000–$5,000,000 limits whatever
+              values are entered.</dd>
+            <dt>Rounding</dt>
+            <dd>Figures are calculated unrounded and rounded only for display: prices to whole dollars, percentages and days to one
+              decimal place, tax burden to two, and Q10 distances to two.</dd>
+            <dt>Chart types</dt>
+            <dd>Horizontal bar charts (Q1, Q7, Q8), a mean-and-median dot chart (Q2), a rank slope chart (Q3), a bar chart that
+              separates increases from decreases (Q4), a lollipop chart (Q5), column charts (Q6, Q9) and a histogram (Q10).</dd>
+          </dl>
         </div>
 
         <div class="callout">
@@ -686,6 +779,7 @@
   <script src="js/map.js"></script>
   <script src="js/compare.js"></script>
   <script src="js/interactive.js"></script>
+  <script src="js/insights.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

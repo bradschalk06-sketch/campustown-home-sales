@@ -250,3 +250,49 @@ Checked or changed: I reviewed the completed dashboard, merged Pull Request #1 i
   - On tablets, the scorecard still scrolled sideways, so the card layout now starts at 960 px.
   - The check found phone column headers missing for screen readers, and the explorer's sort menu out of step with its headings.
   - "Graded questions" in the header was assignment language, changed to "Key questions."
+
+## 2026-12-11: Insights, methodology and README (PR H)
+
+- **Asked:** "PR G is approved. Proceed with PR H after the merge. Focus on completing both required Insights (P1 and P2), the methodology, and repository documentation."
+  - **P1:** a data-quality issue from the data description sheet, a verified before-and-after example, a chart or table, about 150–300 words.
+  - **P2:** a 150–300-word draft comparing the coding agent with pandas, SQL and Jupyter, using real examples (the shareable-link bug, the Q2 median correction, the design reviews), clearly marked as a draft, with no invented experiences and no claim that I ran tests the agent ran.
+  - **Also:** a README covering audience, features, usage, the development process and the agent workflow; a methodology with the data rules and citation; and all tests.
+  - **Then I added:** "Please emphasize my prior experience developing websites for my portfolio over the summer … I want P2 to communicate that AI coding agents are most useful when the person directing them has enough foundational knowledge to understand and evaluate the work … my preferred approach is combining foundational technical knowledge and independent analytical verification with the development speed of a coding agent." I asked to see the P2 draft before it is published.
+- **Agent produced:**
+  - **P2 first:** it sent me the P2 wording (271 words) for review before building it in, with four points for me to check.
+  - **Insights section (07):**
+    - **P1** (235 words) covers data-sheet issue 3, impossible prices. Every figure in its text, table and chart is computed from the data when the page loads: 71 sales outside $10K–$5M; the overall median unchanged at $410,000 while the mean falls from $509,380 to $500,972; Athens's mean $491,377 → $455,639 with its median unchanged; Athens 9th → 11th by mean.
+    - **P2** uses my wording, with a "How problems were caught" table, and shows a visible "Draft: awaiting author review" label until I approve it.
+  - **Methodology:** now covers the all-rows exceptions, Q5/Q8 coverage and map positions, plus a "Further rules" panel (missing values, Q6 tax rule, ties and inclusive ranges, rounding, chart types) and the citation.
+  - **README:** fully rewritten: audience, how to use the site, features, the Q1–Q6 answers, data rules, the verification table, how it was built, and the PR-by-PR agent workflow.
+- **Checked:**
+  - New `scripts/check_insights.py`, 7 checks, all passing:
+    - P1's table (10 rows × 6 values) against pandas on the original CSV
+    - P1's text figures against pandas, and its headline means against SQL on the SQLite copy
+    - P1 and P2 within 150–300 words
+    - the draft label shown
+  - All earlier suites pass (26, 53, 25 and 56 checks, the Q1–Q6 display check, `verify_part2.py` and `verify_stats.py`), in both themes at every width, and the navigation fits on one line at 1,201–1,440 px.
+- **Corrected along the way:**
+  - The agent's first P1 draft guessed at causes of the extreme prices (non-market transfers, data-entry errors), which the data sheet doesn't state. It was replaced with the sheet's own context: a median of $410,000 and a 99th percentile of about $1.9 million.
+  - A double negative ("falls −4.5%") was reworded.
+  - The Q1–Q6 display check, which covers every value table on the page, caught the new P1 table being cut off on phones. Columns already stated in the text are now hidden there.
+
+## 2026-12-11: Finalizing P2 and verifying the model (PR H, update)
+
+- **Asked:** "P1 is approved, and I am satisfied with the overall direction and personal substance of P2 … 1. Verify the exact Claude Code model and family used for this project … If it cannot be verified, remove that specific model claim … 2. Finalize P2 and remove the visible 'Draft: awaiting author review' label … 3. Rerun the Insights checks and relevant regression tests after these final edits."
+- **Model verification:** the agent checked two independent sources instead of relying on its own statement.
+  - **Runtime configuration:** this session's configuration identifies the model as Claude Opus 5.5 (`claude-opus-5-5`).
+  - **Commit trailers:** all 11 agent commits, made on November 17, December 1 and December 11, carry the platform-supplied trailer `Co-Authored-By: Claude Opus 5.5` and the same session link, `https://claude.ai/code/session_01PVPF22P7nE5y6S3KPRJ9Ua`.
+  - **Product:** the `claude.ai/code` address identifies the product as Claude Code on the web.
+
+  Because the model was verified, the claim stays in P2.
+- **Agent produced:**
+  - P2 now names "Claude Code, Anthropic's AI coding agent (model: Claude Opus 5.5)."
+  - The draft label is removed. The rest of the wording is exactly as I approved it (272 words).
+  - The README's workflow section names the product, model and session link.
+  - `check_insights.py` now confirms that P2 is final and keeps its required content.
+- **Checked:**
+  - `check_insights.py`: 8 of 8.
+  - The browser suites: 26, 53, 25 and 56 checks, plus the Q1–Q6 display check.
+  - `verify_part2.py` and `verify_stats.py`.
+  - Both themes at desktop, tablet and phone widths: all passing.

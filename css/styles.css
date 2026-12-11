@@ -606,6 +606,18 @@ td.cmp-cell > * + * { margin-top: 0.3rem; }
 .q-empty { color: var(--text-muted); font-style: italic; }
 .chart-box.is-empty { opacity: 0.35; }
 
+/* ---------- Insights ---------- */
+.insight-card { padding: 1.6rem; margin-bottom: 1.25rem; }
+.insight-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 2rem; align-items: start; margin-top: 0.5rem; }
+.insight-text p { font-size: 0.98rem; line-height: 1.65; margin-bottom: 0.85rem; max-width: 68ch; }
+.insight-text strong { color: var(--text-strong); }
+.insight-table { margin-top: 1.25rem; }
+.insight-note { margin: 0.6rem 0 0; }
+.insight-table td { white-space: nowrap; }
+.q-table tr.total-row th, .q-table tr.total-row td { font-weight: 700; background: var(--surface-sunken); }
+.p2-table td, .p2-table th { white-space: normal; text-align: left; vertical-align: top; }
+.sw-before { background: var(--chart-secondary); }
+
 /* ---------- Explorer ---------- */
 .explorer-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem 1rem; margin-bottom: 1rem; }
 .field-wide { grid-column: span 2; }
@@ -622,6 +634,12 @@ td.cmp-cell > * + * { margin-top: 0.3rem; }
 .method h3 { font-size: 0.98rem; }
 .method p { font-size: 0.9rem; margin: 0; color: var(--text-muted); }
 .method strong { color: var(--text-strong); }
+.method-rules { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 1.15rem 1.25rem; margin-bottom: 1.5rem; }
+.method-rules h3 { font-size: 0.98rem; }
+.method-rules dl { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.55rem 1.25rem; margin: 0; font-size: 0.9rem; }
+.method-rules dt { font-weight: 650; color: var(--text-strong); }
+.method-rules dd { margin: 0; color: var(--text-muted); }
+@media (max-width: 600px) { .method-rules dl { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; } .method-rules dd { margin-bottom: 0.6rem; } }
 .callout { background: var(--callout-bg); border-left: 4px solid var(--callout-border); border-radius: var(--radius-sm); padding: 1.1rem 1.3rem; }
 .callout p { font-size: 0.92rem; }
 .callout p:last-child { margin-bottom: 0; }
@@ -637,6 +655,7 @@ td.cmp-cell > * + * { margin-top: 0.3rem; }
   .fp-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fp-area { grid-column: span 2; }
   .q-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .insight-layout { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
   .grid-2, .grid-wide-left { grid-template-columns: minmax(0, 1fr); }
   .explorer-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -719,6 +738,11 @@ td.cmp-cell > * + * { margin-top: 0.3rem; }
   .fp-area, .fp-miles, .fp-features { grid-column: auto; }
   .fp-feature-grid { grid-template-columns: minmax(0, 1fr); }
   .q-card { padding: 1.2rem 1rem 0.2rem; }
+  .insight-card { padding: 1.2rem 1rem; }
+  /* P1 table on phones: sales, median and rank are stated in the P1 text and the chart tooltip */
+  #p1-table th:nth-child(2), #p1-table td:nth-child(2), #p1-table th:nth-child(6), #p1-table td:nth-child(6),
+  #p1-table th:nth-child(7), #p1-table td:nth-child(7) { display: none; }
+  .insight-table td { white-space: normal; }
   .q-details { margin: 0.75rem -1rem 0; padding: 0 1rem; }
   .q-title { font-size: 1.22rem; }
   .q-box-18 { height: 600px; }
