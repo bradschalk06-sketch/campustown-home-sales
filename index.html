@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="#overview" aria-label="Campus Housing Explorer home">
@@ -99,7 +100,13 @@
   </div>
   <div id="load-error" class="load-error" hidden></div>
 
-  <main id="app" hidden>
+  <noscript>
+    <style>#loading { display: none; }</style>
+    <div class="load-error">This site computes every figure in the browser and needs JavaScript. Please enable JavaScript to see the
+      analysis. The data and methods are also described in the project's README on GitHub.</div>
+  </noscript>
+  <main id="app" hidden tabindex="-1">
+    <span id="main-content"></span>
     <!-- 1. MARKET OVERVIEW -->
     <section id="overview" class="section">
       <div class="wrap">
@@ -258,9 +265,9 @@
             <p class="section-sub">Two campus areas or two cities compared on the same measures. The page filters apply here as well,
               except the campus-area or city filter, which the two selections replace.</p>
           </div>
-          <div class="segmented" role="tablist" aria-label="Compare campus areas or cities" id="cmp-type">
-            <button role="tab" aria-selected="true" data-type="u">Campus areas</button>
-            <button role="tab" aria-selected="false" data-type="c">Cities</button>
+          <div class="segmented" role="group" aria-label="Compare campus areas or cities" id="cmp-type">
+            <button type="button" aria-pressed="true" aria-selected="true" data-type="u">Campus areas</button>
+            <button type="button" aria-pressed="false" aria-selected="false" data-type="c">Cities</button>
           </div>
         </div>
         <article class="card cmp-card">
@@ -514,10 +521,10 @@
               <h3>How Champaign–Urbana compares with other college towns</h3>
               <p class="card-sub">All 18 cities in the dataset. Champaign, Urbana and Savoy are highlighted.</p>
             </div>
-            <div class="segmented segmented-sm" role="tablist" aria-label="Metric for city chart" id="city-metric">
-              <button role="tab" aria-selected="true" data-metric="medianPrice">Median price</button>
-              <button role="tab" aria-selected="false" data-metric="medianPpsf">$ / sq ft</button>
-              <button role="tab" aria-selected="false" data-metric="sales">Sales</button>
+            <div class="segmented segmented-sm" role="group" aria-label="Measure shown in the city chart" id="city-metric">
+              <button type="button" aria-pressed="true" aria-selected="true" data-metric="medianPrice">Median price</button>
+              <button type="button" aria-pressed="false" aria-selected="false" data-metric="medianPpsf">$ / sq ft</button>
+              <button type="button" aria-pressed="false" aria-selected="false" data-metric="sales">Sales</button>
             </div>
           </div>
           <div class="chart-box chart-xtall"><canvas id="chart-cities" aria-label="City comparison chart"></canvas></div>
@@ -764,7 +771,8 @@
     <div class="wrap footer-inner">
       <p><strong>Campus Housing Explorer</strong> · Housing market research for U.S. college towns</p>
       <p class="muted">Source: College-town home sales dataset, version 1.0 (2026), University of Illinois-Deloitte Foundation
-        Center for Business Emerging Technologies.</p>
+        Center for Business Emerging Technologies.
+        Methods, verification scripts and source code: <a href="https://github.com/bradschalk06-sketch/campustown-home-sales">GitHub repository</a>.</p>
     </div>
   </footer>
 

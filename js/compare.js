@@ -32,7 +32,7 @@
     const opts = names(st.type).map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
     $("cmp-a").innerHTML = opts; $("cmp-b").innerHTML = opts;
     $("cmp-a").value = st.a; $("cmp-b").value = st.b;
-    $$("#cmp-type button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.type === st.type)));
+    $$("#cmp-type button").forEach((b) => { const on = String(b.dataset.type === st.type); b.setAttribute("aria-selected", on); b.setAttribute("aria-pressed", on); });
     $("cmp-a-label").textContent = st.type === "u" ? "Campus area A" : "City A";
     $("cmp-b-label").textContent = st.type === "u" ? "Campus area B" : "City B";
   }
